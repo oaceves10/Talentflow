@@ -291,7 +291,10 @@
               </div>
             </div>
             <div>
-              <label for="landing-pin" class="block text-xs font-medium text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+              <div class="flex items-center justify-between mb-1">
+                <label for="landing-pin" class="block text-xs font-medium text-slate-700">Password <span class="text-rose-500">*</span></label>
+                <button type="button" id="btn-landing-forgot" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 transition">Forgot password?</button>
+              </div>
               <input id="landing-pin" type="password" required placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               <div id="landing-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
                 <span data-rule="len">○ 6+ characters</span>
@@ -964,7 +967,10 @@
           </div>
         </div>
         <div>
-          <label for="signin-pin" class="block text-xs font-medium text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+          <div class="flex items-center justify-between mb-1">
+            <label for="signin-pin" class="block text-xs font-medium text-slate-700">Password <span class="text-rose-500">*</span></label>
+            <button type="button" id="btn-signin-forgot" class="text-[11px] font-medium text-indigo-600 hover:text-indigo-800 transition">Forgot password?</button>
+          </div>
           <input id="signin-pin" type="password" required placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <div id="signin-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
             <span data-rule="len">○ 6+ characters</span>
@@ -983,6 +989,40 @@
         <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved on this browser</p>
         <div id="saved-accounts-list" class="space-y-1.5"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- Set New Password Modal (Password Recovery Flow) -->
+  <div id="modal-reset-password" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-[2px]">
+    <div class="modal-enter bg-white rounded-2xl shadow-xl w-full max-w-sm border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Set New Password</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Choose a new password for your TalentFlow account.</p>
+        </div>
+        <button id="btn-close-reset-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="form-reset-password" class="space-y-3">
+        <div>
+          <label for="reset-new-password" class="block text-xs font-medium text-slate-700 mb-1">New Password</label>
+          <input id="reset-new-password" type="password" required placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="reset-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
+            <span data-rule="len">○ 6+ characters</span>
+            <span data-rule="upper">○ Uppercase (A-Z)</span>
+            <span data-rule="num">○ Number (0-9)</span>
+            <span data-rule="sym">○ Symbol (!@#$)</span>
+          </div>
+        </div>
+        <div>
+          <label for="reset-confirm-password" class="block text-xs font-medium text-slate-700 mb-1">Confirm Password</label>
+          <input id="reset-confirm-password" type="password" required placeholder="Re-enter new password" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <button type="submit" id="btn-submit-reset-password" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+          Update Password
+        </button>
+      </form>
     </div>
   </div>
 
@@ -1102,6 +1142,48 @@
       } catch (e) {
         setSyncStatus('Offline cache');
       }
+    }
+
+    async function sendPasswordResetEmail(emailInputId) {
+      if (!sb) {
+        showToast('Cloud auth unavailable — check internet connection', 'error');
+        return;
+      }
+      const emailEl = document.getElementById(emailInputId);
+      const email = emailEl ? emailEl.value.trim().toLowerCase() : '';
+      if (!email) {
+        showToast('Type your email address first, then click Forgot password?', 'error');
+        if (emailEl) emailEl.focus();
+        return;
+      }
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) {
+          showToast(error.message || 'Could not send reset email', 'error');
+        } else {
+          showToast(`Password reset link sent to ${email}! Check your inbox (and spam).`, 'success');
+        }
+      } catch (e) {
+        showToast('Connection error — please try again', 'error');
+      }
+    }
+
+    function openResetPasswordModal() {
+      document.getElementById('reset-new-password').value = '';
+      document.getElementById('reset-confirm-password').value = '';
+      updatePasswordRuleUI('reset-pw-rules', '');
+      const modal = document.getElementById('modal-reset-password');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('reset-new-password').focus();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeResetPasswordModal() {
+      const modal = document.getElementById('modal-reset-password');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     async function handleOAuthLogin(provider) {
@@ -2592,6 +2674,44 @@
       document.getElementById('landing-pin').addEventListener('input', e => updatePasswordRuleUI('landing-pw-rules', e.target.value));
       document.getElementById('signin-pin').addEventListener('input', e => updatePasswordRuleUI('signin-pw-rules', e.target.value));
       document.getElementById('profile-pin').addEventListener('input', e => updatePasswordRuleUI('profile-pw-rules', e.target.value));
+      document.getElementById('reset-new-password').addEventListener('input', e => updatePasswordRuleUI('reset-pw-rules', e.target.value));
+      document.getElementById('btn-landing-forgot').addEventListener('click', () => sendPasswordResetEmail('landing-email'));
+      document.getElementById('btn-signin-forgot').addEventListener('click', () => sendPasswordResetEmail('signin-email'));
+      document.getElementById('btn-close-reset-modal').addEventListener('click', closeResetPasswordModal);
+      document.getElementById('modal-reset-password').addEventListener('click', e => {
+        if (e.target.id === 'modal-reset-password') closeResetPasswordModal();
+      });
+      document.getElementById('form-reset-password').addEventListener('submit', async e => {
+        e.preventDefault();
+        const pw = document.getElementById('reset-new-password').value.trim();
+        const confirmPw = document.getElementById('reset-confirm-password').value.trim();
+        if (!isValidPassword(pw)) {
+          showToast('Password needs 6+ chars, an uppercase letter, a number, and a symbol', 'error');
+          return;
+        }
+        if (pw !== confirmPw) {
+          showToast('Passwords do not match', 'error');
+          return;
+        }
+        if (!sb) return;
+        const btn = document.getElementById('btn-submit-reset-password');
+        btn.disabled = true;
+        btn.textContent = 'Updating...';
+        try {
+          const { error } = await sb.auth.updateUser({ password: pw });
+          if (error) {
+            showToast(error.message || 'Could not update password', 'error');
+          } else {
+            closeResetPasswordModal();
+            showToast('Password updated! You are signed in.', 'success');
+          }
+        } catch (err) {
+          showToast('Connection error — please try again', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Update Password';
+        }
+      });
       state.profile = null;
       state.userId = null;
       updateHeaderProfileUI();
@@ -2604,7 +2724,10 @@
           }
         });
         sb.auth.onAuthStateChange((event, session) => {
-          if (event === 'SIGNED_IN' && session && session.user) {
+          if (event === 'PASSWORD_RECOVERY') {
+            if (session && session.user) applyCloudUser(session.user);
+            openResetPasswordModal();
+          } else if (event === 'SIGNED_IN' && session && session.user) {
             if (state.userId !== session.user.id) applyCloudUser(session.user);
           } else if (event === 'SIGNED_OUT') {
             state.userId = null;
