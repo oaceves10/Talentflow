@@ -1,0 +1,3015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="TalentFlow" />
+  <meta id="meta-theme-color" name="theme-color" content="#4f46e5" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%234f46e5'/%3E%3Cpath d='M36 74v-6a28 28 0 0 1 56 0v6' fill='none' stroke='%23ffffff' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M26 76h76v8a6 6 0 0 1-6 6H32a6 6 0 0 1-6-6v-8z' fill='%23ffffff'/%3E%3Cpath d='M64 40v28' stroke='%23ffffff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Cpath d='M52 104v-8a38 38 0 0 1 76 0v8' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round'/%3E%3Cpath d='M38 106h104v12a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8v-12z' fill='%23ffffff'/%3E%3Cpath d='M90 56v40' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <title>TalentFlow — Industrial Staffing Recruiter Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .kanban-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 6px;
+    }
+    .kanban-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .kanban-scroll::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .drag-over {
+      background-color: #eef2ff !important;
+      border-color: #6366f1 !important;
+      border-style: dashed !important;
+    }
+    .dragging {
+      opacity: 0.45;
+      transform: rotate(1deg);
+    }
+    .drawer-enter {
+      animation: slideInRight 0.2s ease-out forwards;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .modal-enter {
+      animation: fadeScale 0.18s ease-out forwards;
+    }
+    @keyframes fadeScale {
+      from { transform: scale(0.96); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    /* iOS / Mobile Polish & Safe Areas */
+    html {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    #landing-page {
+      padding-top: max(2rem, env(safe-area-inset-top));
+      padding-bottom: max(2rem, env(safe-area-inset-bottom));
+    }
+    header {
+      padding-top: env(safe-area-inset-top);
+    }
+    main {
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Dark Mode Theme */
+    html.dark body {
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    html.dark #landing-page {
+      background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #1e1b4b 100%) !important;
+    }
+    html.dark header,
+    html.dark .bg-white,
+    html.dark #candidate-drawer {
+      background-color: #0f172a !important;
+      border-color: #1e293b !important;
+      color: #e2e8f0;
+    }
+    html.dark .bg-white\/90 {
+      background-color: rgba(15, 23, 42, 0.9) !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/80 {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1e293b !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border-color: #334155 !important;
+    }
+    html.dark input::placeholder,
+    html.dark textarea::placeholder {
+      color: #64748b !important;
+    }
+    html.dark tr:hover {
+      background-color: #1e293b !important;
+    }
+    html.dark .kanban-scroll::-webkit-scrollbar-thumb {
+      background-color: #475569;
+    }
+    html.dark .shadow-slate-200\/50 {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.45) !important;
+    }
+    html.dark .drag-over {
+      background-color: #1e1b4b !important;
+      border-color: #818cf8 !important;
+    }
+    html.dark .bg-indigo-50 {
+      background-color: rgba(99, 102, 241, 0.18) !important;
+    }
+    html.dark .bg-emerald-50 {
+      background-color: rgba(16, 185, 129, 0.16) !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    html.dark .bg-rose-50 {
+      background-color: rgba(244, 63, 94, 0.16) !important;
+    }
+    html.dark .bg-slate-100.text-slate-700 {
+      background-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-indigo-700,
+    html.dark .text-indigo-600 {
+      color: #a5b4fc !important;
+    }
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-rose-800,
+    html.dark .text-rose-700 {
+      color: #fda4af !important;
+    }
+    html.dark .text-amber-800 {
+      color: #fcd34d !important;
+    }
+    html.dark .bg-indigo-600 {
+      background-color: #4f46e5 !important;
+      color: #ffffff !important;
+    }
+    html.dark .bg-emerald-600,
+    html.dark .bg-rose-600 {
+      color: #ffffff !important;
+    }
+    html.dark button.hover\:bg-slate-50:hover,
+    html.dark button.hover\:bg-slate-100:hover {
+      background-color: #334155 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Home / Sign-On Landing Page -->
+  <div id="landing-page" class="relative min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50/70 flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8">
+    <button type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle Dark / Bright mode" class="absolute top-4 right-4 sm:top-6 sm:right-6 inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-xl shadow-sm hover:bg-slate-50 transition" style="top: max(1rem, env(safe-area-inset-top));">
+      <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+      <i data-lucide="sun" class="w-4 h-4 theme-icon-sun hidden"></i>
+      <span class="theme-label">Dark</span>
+    </button>
+    <div class="max-w-5xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      <!-- About / Purpose Column -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+            <i data-lucide="hard-hat" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <span class="text-xl font-bold tracking-tight text-slate-900">TalentFlow</span>
+            <p class="text-xs font-medium text-indigo-600">Personal Recruiter Tracker</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 leading-tight">
+            Your own personal space to track every candidate.
+          </h2>
+          <p class="text-base text-slate-600 leading-relaxed max-w-xl">
+            TalentFlow is built strictly for <strong class="text-slate-900 font-semibold">individual recruiters</strong> — not the business. Whether you staff light industrial, warehouse, office, or any other role, it gives you a fast, private way to keep personal track of your own applicants in one place.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div class="bg-white/90 border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2.5">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">Every Date at a Glance</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">See when candidates first interviewed, started, ended, or were fired — plus the reason why.</p>
+          </div>
+          <div class="bg-white/90 border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2.5">
+              <i data-lucide="wrench" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">Custom Skills &amp; Quick Search</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Click common light industrial &amp; office skills or type any custom skill to filter your roster instantly.</p>
+          </div>
+          <div class="bg-white/90 border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
+              <i data-lucide="sticky-note" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">Personal Notes &amp; History</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Keep timestamped call notes, shift preferences, ratings, and follow-up details on every person.</p>
+          </div>
+          <div class="bg-white/90 border border-slate-200 rounded-xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center mb-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </div>
+            <h3 class="text-sm font-semibold text-slate-900">Private to Your Browser</h3>
+            <p class="text-xs text-slate-500 mt-1 leading-relaxed">Your candidate list stays on your device — not on a shared company board. Back up or restore anytime via JSON.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sign-On Card Column -->
+      <div class="lg:col-span-5">
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/50 p-6 space-y-4">
+          <div>
+            <h3 class="text-lg font-semibold text-slate-900">Sign in to your tracker</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Use your Gmail, Outlook, or work email to open your private local workspace.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="landing-oauth-google" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+              <span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">G</span>
+              Gmail
+            </button>
+            <button type="button" id="landing-oauth-outlook" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+              <span class="w-4 h-4 rounded-sm bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center">O</span>
+              Outlook
+            </button>
+          </div>
+
+          <form id="form-landing-signin" class="space-y-3">
+            <input type="hidden" id="landing-provider" value="email" />
+            <div>
+              <label for="landing-email" class="block text-xs font-medium text-slate-700 mb-1">Email Address <span class="text-rose-500">*</span></label>
+              <input id="landing-email" type="email" required placeholder="you@gmail.com or you@outlook.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="landing-name" class="block text-xs font-medium text-slate-700 mb-1">Your Name</label>
+                <input id="landing-name" type="text" placeholder="e.g., Alex Rivera" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="landing-branch" class="block text-xs font-medium text-slate-700 mb-1">Branch (optional)</label>
+                <input id="landing-branch" type="text" placeholder="e.g., Dallas" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <label for="landing-pin" class="block text-xs font-medium text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+              <input id="landing-pin" type="password" required placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <div id="landing-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
+                <span data-rule="len">○ 6+ characters</span>
+                <span data-rule="upper">○ Uppercase (A-Z)</span>
+                <span data-rule="num">○ Number (0-9)</span>
+                <span data-rule="sym">○ Symbol (!@#$)</span>
+              </div>
+            </div>
+            <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+              <input id="landing-sample-data" type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+              Load sample applicants for new profiles
+            </label>
+            <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+              Open My Workspace
+            </button>
+          </form>
+
+          <div id="landing-saved-wrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved on this browser</p>
+            <div id="landing-saved-list" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+            <span class="text-slate-400">Just looking around?</span>
+            <button type="button" id="btn-landing-guest" class="font-medium text-indigo-600 hover:text-indigo-800 transition">
+              Preview Demo Board →
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-400 leading-snug">
+            Note: Accounts currently save locally in your browser so your data stays private with no server required. Live Google/Microsoft OAuth can be added later with Supabase or Firebase.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Authenticated App Shell -->
+  <div id="app-shell" class="hidden min-h-screen flex-col">
+
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="hard-hat" class="w-5 h-5"></i>
+        </div>
+        <div class="leading-tight">
+          <h1 class="text-base font-semibold tracking-tight text-slate-900">TalentFlow</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block">Industrial Staffing Recruiter Hub</p>
+        </div>
+      </div>
+
+      <!-- View Switcher (Desktop & Tablet) -->
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl" aria-label="Primary views">
+        <button data-view="pipeline" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 bg-white text-slate-900 shadow-sm">
+          <i data-lucide="kanban" class="w-4 h-4"></i> Pipeline
+        </button>
+        <button data-view="table" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="table" class="w-4 h-4"></i> Roster
+        </button>
+        <button data-view="analytics" class="view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 text-slate-600 hover:text-slate-900">
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Insights
+        </button>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-export-csv" title="Export CSV" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">Export</span>
+        </button>
+        <button id="btn-import-csv" title="Import CSV" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+          <i data-lucide="upload" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">Import</span>
+        </button>
+        <button id="btn-add-candidate" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-sm transition">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add<span class="hidden sm:inline"> Applicant</span></span>
+        </button>
+        <button type="button" data-theme-toggle aria-label="Toggle dark mode" title="Toggle Dark / Bright mode" class="inline-flex items-center justify-center w-9 h-9 text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition shrink-0">
+          <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+          <i data-lucide="sun" class="w-4 h-4 theme-icon-sun hidden"></i>
+        </button>
+        <button id="btn-profile" title="Profile, Sign In & Backup" class="inline-flex items-center gap-2 pl-2 pr-2.5 py-1.5 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+          <span id="header-profile-avatar" class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-[11px] font-bold flex items-center justify-center">ME</span>
+          <span id="header-profile-label" class="hidden xl:inline max-w-[110px] truncate">My Profile</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile View Switcher -->
+    <div class="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-1.5 overflow-x-auto">
+      <button data-view="pipeline" class="view-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 bg-indigo-50 text-indigo-700">
+        <i data-lucide="kanban" class="w-3.5 h-3.5"></i> Pipeline
+      </button>
+      <button data-view="table" class="view-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+        <i data-lucide="table" class="w-3.5 h-3.5"></i> Roster
+      </button>
+      <button data-view="analytics" class="view-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 text-slate-600 hover:bg-slate-100">
+        <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> Insights
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+    <!-- Compact Recruiter KPI Strip -->
+    <section id="kpi-strip" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Total Applicants</p>
+          <p id="kpi-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center">
+          <i data-lucide="users" class="w-5 h-5"></i>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Active / Working</p>
+          <p id="kpi-active" class="text-2xl font-bold text-emerald-600 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+          <i data-lucide="badge-check" class="w-5 h-5"></i>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Interviewed</p>
+          <p id="kpi-interview" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+          <i data-lucide="calendar-clock" class="w-5 h-5"></i>
+        </div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-medium text-slate-500">Fired / Terminated</p>
+          <p id="kpi-fired" class="text-2xl font-bold text-rose-600 mt-0.5">0</p>
+        </div>
+        <div class="w-10 h-10 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+          <i data-lucide="user-x" class="w-5 h-5"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search, Filters & Quick Skill Chips (Visible on Pipeline & Roster) -->
+    <section id="filters-bar" class="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 space-y-3">
+      <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="relative flex-1 lg:max-w-md">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="search-input" type="text" placeholder="Quick search by name, skill (e.g. forklift, OSHA), role, or notes..." class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-role" aria-label="Filter by role" class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Roles / Trades</option>
+          </select>
+          <select id="filter-stage" aria-label="Filter by status" class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Statuses</option>
+          </select>
+          <select id="filter-fired" aria-label="Filter by termination history" class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All History</option>
+            <option value="fired">Fired / Terminated Only</option>
+            <option value="eligible">Not Fired</option>
+          </select>
+          <select id="filter-rating" aria-label="Filter by minimum rating" class="text-sm bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="0">Any Rating</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4+ Stars</option>
+            <option value="3">3+ Stars</option>
+          </select>
+          <button id="btn-reset-filters" class="hidden text-xs font-medium text-indigo-600 hover:text-indigo-800 px-2 py-1.5 transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Skill Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-0.5">
+        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0 flex items-center gap-1">
+          <i data-lucide="wrench" class="w-3 h-3"></i> Skills:
+        </span>
+        <div id="skill-filter-chips" class="flex items-center gap-1.5 flex-wrap">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- View 1: Kanban Pipeline -->
+    <section id="view-pipeline" class="space-y-3">
+      <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span>Drag cards across statuses to update, or click any applicant for dates, skills, and recruiter notes.</span>
+        <span id="pipeline-count-label" class="font-medium text-slate-700"></span>
+      </div>
+      <div id="kanban-board" class="kanban-scroll flex xl:grid xl:grid-cols-5 gap-3.5 overflow-x-auto pb-4 items-start">
+        <!-- Columns rendered by JS -->
+      </div>
+    </section>
+
+    <!-- View 2: Roster Table / List -->
+    <section id="view-table" class="hidden">
+      <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none" data-sort="name">Applicant <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none" data-sort="stage">Status <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3">Skills</th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none whitespace-nowrap" data-sort="firstInterviewDate">1st Interview <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none whitespace-nowrap" data-sort="startDate">Start Date <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none whitespace-nowrap" data-sort="endDate">End / Fired <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3 cursor-pointer hover:text-slate-900 select-none" data-sort="rating">Rating <span class="sort-indicator"></span></th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-100">
+              <!-- Rows rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="table-empty" class="hidden py-12 text-center text-slate-500">
+          <i data-lucide="user-x" class="w-8 h-8 mx-auto text-slate-300 mb-2"></i>
+          <p class="text-sm font-medium text-slate-700">No applicants match your filters</p>
+          <p class="text-xs mt-1">Try clearing a skill tag, adjusting your search, or adding a new applicant.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Insights / Analytics -->
+    <section id="view-analytics" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Applicants by Status</h2>
+              <p class="text-xs text-slate-500">Snapshot of your current recruiter pipeline &amp; workforce</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-stage"></canvas>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-xl p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Top Skills in Talent Pool</h2>
+              <p class="text-xs text-slate-500">Most common certifications &amp; industrial skills</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="chart-skills"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Trade / Role Breakdown</h2>
+            <p class="text-xs text-slate-500">Total, working, and terminated counts per role</p>
+          </div>
+          <button id="btn-demo-reset" class="text-xs font-medium text-slate-500 hover:text-slate-800 border border-slate-200 rounded-lg px-3 py-1.5 transition">
+            Reset Sample Data
+          </button>
+        </div>
+        <div id="role-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+  </div>
+
+  <!-- Hidden file input for CSV Import -->
+  <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
+
+  <!-- Add / Edit Applicant Modal -->
+  <div id="modal-candidate" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+    <div class="modal-enter bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
+        <h2 id="modal-title" class="text-base font-semibold text-slate-900">Add Applicant</h2>
+        <button id="btn-close-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-candidate" class="p-5 space-y-4">
+        <input type="hidden" id="field-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label for="field-name" class="block text-xs font-medium text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+            <input id="field-name" type="text" required placeholder="e.g., Marcus Rivera" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-phone" class="block text-xs font-medium text-slate-700 mb-1">Phone</label>
+            <input id="field-phone" type="tel" placeholder="(214) 555-0142" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-email" class="block text-xs font-medium text-slate-700 mb-1">Email</label>
+            <input id="field-email" type="email" placeholder="marcus@example.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-role" class="block text-xs font-medium text-slate-700 mb-1">Role / Trade <span class="text-rose-500">*</span></label>
+            <input id="field-role" list="role-datalist" required placeholder="e.g., Forklift Operator" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <datalist id="role-datalist"></datalist>
+          </div>
+          <div>
+            <label for="field-stage" class="block text-xs font-medium text-slate-700 mb-1">Current Status</label>
+            <select id="field-stage" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+          </div>
+          <div>
+            <label for="field-location" class="block text-xs font-medium text-slate-700 mb-1">Location / Shift</label>
+            <input id="field-location" type="text" placeholder="e.g., Dallas, TX (1st Shift)" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="field-source" class="block text-xs font-medium text-slate-700 mb-1">Recruiter Source</label>
+            <select id="field-source" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="Walk-in">Walk-in</option>
+              <option value="Referral">Referral</option>
+              <option value="Indeed">Indeed</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Job Fair">Job Fair</option>
+              <option value="Text Campaign">Text Campaign</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <!-- Key Dates Section -->
+          <div class="sm:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+            <p class="text-xs font-semibold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-indigo-600"></i> Key Timeline Dates
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="field-first-interview" class="block text-xs font-medium text-slate-600 mb-1">First Interviewed</label>
+                <input id="field-first-interview" type="date" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="field-start-date" class="block text-xs font-medium text-slate-600 mb-1">Start Date</label>
+                <input id="field-start-date" type="date" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label for="field-end-date" class="block text-xs font-medium text-slate-600 mb-1">End Date</label>
+                <input id="field-end-date" type="date" class="w-full px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+
+            <!-- Fired / Terminated Controls -->
+            <div class="pt-2 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-sm font-medium text-rose-700 cursor-pointer shrink-0">
+                <input id="field-fired" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                Fired / Terminated
+              </label>
+              <div id="fired-fields-wrap" class="hidden flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input id="field-fired-date" type="date" aria-label="Date fired" class="w-full px-2.5 py-1.5 text-sm bg-white border border-rose-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                <input id="field-end-reason" type="text" placeholder="Reason (e.g., Attendance, Safety)" class="w-full px-2.5 py-1.5 text-sm bg-white border border-rose-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills Tag Input -->
+          <div class="sm:col-span-2">
+            <label for="field-skill-input" class="block text-xs font-medium text-slate-700 mb-1">Skills &amp; Certifications</label>
+            <div class="flex gap-2">
+              <input id="field-skill-input" list="skill-datalist" type="text" placeholder="Type skill and press Enter (e.g., Forklift, OSHA-10, MIG Welding)" class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <datalist id="skill-datalist"></datalist>
+              <button type="button" id="btn-modal-add-skill" class="px-3.5 py-2 text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg transition shrink-0">Add</button>
+            </div>
+            <div id="modal-skills-list" class="flex flex-wrap gap-1.5 mt-2"></div>
+            <div class="mt-2.5 pt-2 border-t border-slate-100">
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Quick add common skills (or type any custom skill above)</p>
+              <div id="modal-preset-skills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="field-experience" class="block text-xs font-medium text-slate-700 mb-1">Experience</label>
+            <input id="field-experience" type="text" placeholder="e.g., 4 years warehouse" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Recruiter Rating</label>
+            <div id="modal-stars" class="flex items-center gap-1 py-1.5" role="group" aria-label="Candidate rating"></div>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="field-notes" class="block text-xs font-medium text-slate-700 mb-1">Recruiter Notes</label>
+            <textarea id="field-notes" rows="3" placeholder="Shift preference, reliability, equipment experience, or rehire notes..." class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"></textarea>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-modal" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition">Cancel</button>
+          <button type="submit" id="btn-save-candidate" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Save Applicant</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Candidate Detail Slide-Over Drawer -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-slate-900/40 backdrop-blur-[1px]">
+    <aside id="candidate-drawer" class="drawer-enter absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col">
+      <!-- Drawer Header -->
+      <div class="p-5 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="drawer-avatar" class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-base shrink-0"></div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="drawer-name" class="text-lg font-semibold text-slate-900 truncate"></h2>
+              <span id="drawer-fired-pill" class="hidden text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 shrink-0">Fired</span>
+            </div>
+            <p id="drawer-role" class="text-sm text-slate-500 truncate"></p>
+          </div>
+        </div>
+        <button id="btn-close-drawer" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+
+        <!-- Fired Alert Banner (shown when fired) -->
+        <div id="drawer-fired-banner" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-sm">
+          <div class="flex items-center gap-2 font-semibold text-rose-800">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+            <span>Terminated / Fired <span id="drawer-fired-date-inline"></span></span>
+          </div>
+          <p id="drawer-fired-reason" class="text-xs text-rose-700 mt-1"></p>
+        </div>
+
+        <!-- Key Employment Dates -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Timeline Dates</label>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+              <p class="text-[10px] font-medium text-slate-500 uppercase">1st Interview</p>
+              <p id="drawer-first-interview" class="text-xs font-semibold text-slate-900 mt-1">—</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+              <p class="text-[10px] font-medium text-slate-500 uppercase">Start Date</p>
+              <p id="drawer-start-date" class="text-xs font-semibold text-emerald-700 mt-1">—</p>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100 text-center">
+              <p id="drawer-end-label" class="text-[10px] font-medium text-slate-500 uppercase">End Date</p>
+              <p id="drawer-end-date" class="text-xs font-semibold text-slate-900 mt-1">—</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Quick Mover -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Current Status</label>
+          <div id="drawer-stages" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Skills Quick Editor -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Skills &amp; Certs</label>
+          <div id="drawer-skills" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <form id="form-drawer-add-skill" class="flex gap-2">
+            <input id="input-drawer-skill" list="skill-datalist" type="text" placeholder="Type any custom skill..." class="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-3 py-1.5 text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 rounded-lg transition shrink-0">Add</button>
+          </form>
+          <div id="drawer-preset-skills" class="flex flex-wrap gap-1 mt-2"></div>
+        </div>
+
+        <!-- Rating & Quick Meta -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <p class="text-[11px] font-medium text-slate-500 mb-1">Rating</p>
+            <div id="drawer-stars" class="flex items-center gap-0.5"></div>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+            <p class="text-[11px] font-medium text-slate-500 mb-1">Source</p>
+            <p id="drawer-source" class="text-sm font-medium text-slate-800"></p>
+          </div>
+        </div>
+
+        <!-- Contact Details -->
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100">
+            <span class="flex items-center gap-2 text-slate-500 min-w-0">
+              <i data-lucide="phone" class="w-4 h-4 shrink-0"></i>
+              <span id="drawer-phone" class="text-slate-800"></span>
+            </span>
+            <button id="btn-copy-phone" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 shrink-0 px-2 py-1 rounded hover:bg-indigo-50 transition">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-100">
+            <span class="flex items-center gap-2 text-slate-500 min-w-0">
+              <i data-lucide="mail" class="w-4 h-4 shrink-0"></i>
+              <span id="drawer-email" class="truncate text-slate-800"></span>
+            </span>
+            <button id="btn-copy-email" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 shrink-0 px-2 py-1 rounded hover:bg-indigo-50 transition">Copy</button>
+          </div>
+          <div class="flex items-center gap-2 py-1.5 border-b border-slate-100 text-slate-800">
+            <i data-lucide="map-pin" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            <span id="drawer-location"></span>
+          </div>
+          <div class="flex items-center gap-2 py-1.5 text-slate-800">
+            <i data-lucide="briefcase" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            <span id="drawer-experience"></span>
+          </div>
+        </div>
+
+        <!-- Summary Notes -->
+        <div>
+          <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Recruiter Summary</h3>
+          <p id="drawer-notes" class="text-sm text-slate-700 bg-slate-50 rounded-xl p-3 border border-slate-100 whitespace-pre-wrap"></p>
+        </div>
+
+        <!-- Activity & Notes Log -->
+        <div>
+          <h3 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Notes &amp; Activity Log</h3>
+          <form id="form-add-note" class="flex gap-2 mb-3">
+            <input id="input-activity-note" type="text" placeholder="Add call note, interview feedback, or update..." class="flex-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button type="submit" class="px-3 py-2 text-sm font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition shrink-0">Add</button>
+          </form>
+          <ul id="drawer-activity" class="space-y-2.5"></ul>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btn-drawer-delete" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50 rounded-lg transition">
+          <i data-lucide="trash-2" class="w-4 h-4"></i> Delete
+        </button>
+        <button id="btn-drawer-edit" class="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
+          <i data-lucide="pencil" class="w-4 h-4"></i> Edit Dates &amp; Info
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+    <div class="modal-enter bg-white rounded-2xl shadow-xl w-full max-w-sm border border-slate-200 p-5">
+      <h3 id="confirm-title" class="text-base font-semibold text-slate-900">Confirm action</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-1.5"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-confirm-cancel" class="px-3.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition">Cancel</button>
+        <button id="btn-confirm-ok" class="px-3.5 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON Backup Restore -->
+  <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+
+  <!-- Recruiter Profile & Backup Modal -->
+  <div id="modal-profile" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[1px]">
+    <div class="modal-enter bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-slate-200">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div id="profile-modal-avatar" class="w-9 h-9 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">ME</div>
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">My Recruiter Profile</h2>
+            <p id="profile-provider-badge" class="text-[11px] text-slate-500">Local personal workspace</p>
+          </div>
+        </div>
+        <button id="btn-close-profile" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="form-profile" class="p-5 space-y-4">
+        <div>
+          <label for="profile-name" class="block text-xs font-medium text-slate-700 mb-1">Your Name</label>
+          <input id="profile-name" type="text" placeholder="e.g., Alex Rivera" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="profile-email" class="block text-xs font-medium text-slate-700 mb-1">Email (Gmail / Outlook)</label>
+          <input id="profile-email" type="email" placeholder="alex.rivera@gmail.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="profile-branch" class="block text-xs font-medium text-slate-700 mb-1">Branch / Office</label>
+          <input id="profile-branch" type="text" placeholder="e.g., Dallas Industrial Branch" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label for="profile-pin" class="block text-xs font-medium text-slate-700 mb-1">Account Password</label>
+          <input id="profile-pin" type="password" placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="profile-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
+            <span data-rule="len">○ 6+ characters</span>
+            <span data-rule="upper">○ Uppercase (A-Z)</span>
+            <span data-rule="num">○ Number (0-9)</span>
+            <span data-rule="sym">○ Symbol (!@#$)</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Save Profile</button>
+        </div>
+      </form>
+
+      <div class="px-5 py-4 border-t border-slate-100 bg-slate-50/70 space-y-3">
+        <div>
+          <p class="text-xs font-semibold text-slate-700 uppercase tracking-wider">Move Between Devices</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Save a full backup of your applicants, dates, skills, notes &amp; profile as a single file.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-backup-json" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition">
+            <i data-lucide="save" class="w-3.5 h-3.5"></i> Backup (.json)
+          </button>
+          <button type="button" id="btn-restore-json" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Restore (.json)
+          </button>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" id="btn-open-signin" class="text-xs font-medium text-indigo-600 hover:text-indigo-800 transition inline-flex items-center gap-1">
+          <i data-lucide="log-in" class="w-3.5 h-3.5"></i> Switch / Sign In
+        </button>
+        <button type="button" id="btn-signout" class="text-xs font-medium text-rose-600 hover:text-rose-800 transition inline-flex items-center gap-1">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign In / Account Switch Modal -->
+  <div id="modal-signin" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[2px]">
+    <div class="modal-enter bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[92vh] overflow-y-auto border border-slate-200 p-5 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-semibold text-slate-900">Sign in to TalentFlow</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Personal workspace keyed to your email address.</p>
+        </div>
+        <button id="btn-close-signin" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Provider Quick Buttons -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="btn-oauth-google" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+          <span class="w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">G</span>
+          Gmail / Google
+        </button>
+        <button type="button" id="btn-oauth-outlook" class="flex items-center justify-center gap-2 px-3 py-2.5 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition shadow-sm">
+          <span class="w-4 h-4 rounded-sm bg-sky-600 text-white text-[10px] font-bold flex items-center justify-center">O</span>
+          Outlook / MS
+        </button>
+      </div>
+
+      <p id="oauth-hint" class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 leading-snug">
+        Enter your Gmail or Outlook address below to open your private workspace in this browser. Live Google/Microsoft OAuth can be added when hosted online with Supabase or Firebase.
+      </p>
+
+      <form id="form-signin" class="space-y-3">
+        <input type="hidden" id="signin-provider" value="email" />
+        <div>
+          <label for="signin-email" class="block text-xs font-medium text-slate-700 mb-1">Email Address <span class="text-rose-500">*</span></label>
+          <input id="signin-email" type="email" required placeholder="you@gmail.com or you@outlook.com" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="signin-name" class="block text-xs font-medium text-slate-700 mb-1">Your Name</label>
+            <input id="signin-name" type="text" placeholder="e.g., Alex Rivera" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="signin-branch" class="block text-xs font-medium text-slate-700 mb-1">Branch (optional)</label>
+            <input id="signin-branch" type="text" placeholder="e.g., Dallas" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <div>
+          <label for="signin-pin" class="block text-xs font-medium text-slate-700 mb-1">Password <span class="text-rose-500">*</span></label>
+          <input id="signin-pin" type="password" required placeholder="Min 6 chars, A-Z, 0-9, symbol" class="w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <div id="signin-pw-rules" class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[10px] text-slate-400">
+            <span data-rule="len">○ 6+ characters</span>
+            <span data-rule="upper">○ Uppercase (A-Z)</span>
+            <span data-rule="num">○ Number (0-9)</span>
+            <span data-rule="sym">○ Symbol (!@#$)</span>
+          </div>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="signin-sample-data" type="checkbox" checked class="w-3.5 h-3.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+          Start new profiles with sample industrial applicants
+        </label>
+        <button type="submit" class="w-full py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition">
+          Open My Workspace
+        </button>
+      </form>
+
+      <div id="saved-accounts-wrap" class="hidden pt-3 border-t border-slate-100 space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Saved on this browser</p>
+        <div id="saved-accounts-list" class="space-y-1.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    const STORAGE_KEY = 'talentflow_industrial_v2';
+    const PROFILES_KEY = 'talentflow_profiles_v1';
+    const ACTIVE_PROFILE_KEY = 'talentflow_active_profile_v1';
+
+    function safeEmailKey(email) {
+      return (email || '').trim().toLowerCase().replace(/[^a-z0-9@._-]/g, '_');
+    }
+
+    function getCandidatesStorageKey() {
+      if (state.profile && state.profile.email) {
+        return `${STORAGE_KEY}__${safeEmailKey(state.profile.email)}`;
+      }
+      return STORAGE_KEY;
+    }
+
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(PROFILES_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    function saveProfiles(profiles) {
+      try {
+        localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+      } catch (e) {}
+    }
+
+    function loadActiveProfile() {
+      try {
+        const email = localStorage.getItem(ACTIVE_PROFILE_KEY);
+        if (email) {
+          const profiles = loadProfiles();
+          if (profiles[email]) return profiles[email];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function setActiveProfile(profile) {
+      state.profile = profile;
+      try {
+        if (profile && profile.email) {
+          const profiles = loadProfiles();
+          const key = safeEmailKey(profile.email);
+          profiles[key] = profile;
+          saveProfiles(profiles);
+          localStorage.setItem(ACTIVE_PROFILE_KEY, key);
+        } else {
+          localStorage.removeItem(ACTIVE_PROFILE_KEY);
+        }
+      } catch (e) {}
+      updateHeaderProfileUI();
+    }
+
+    function updateHeaderProfileUI() {
+      const p = state.profile;
+      const avatar = document.getElementById('header-profile-avatar');
+      const label = document.getElementById('header-profile-label');
+      const sub = document.getElementById('header-subtitle');
+      if (p && (p.name || p.email)) {
+        const displayName = p.name || p.email.split('@')[0];
+        avatar.textContent = getInitials(displayName);
+        label.textContent = displayName.split(' ')[0];
+        sub.textContent = p.branch ? `${displayName} • ${p.branch}` : `${displayName} • Recruiter Hub`;
+      } else {
+        avatar.textContent = 'ME';
+        label.textContent = 'Sign In';
+        sub.textContent = 'Industrial Staffing Recruiter Hub';
+      }
+    }
+
+    const STAGES = [
+      { id: 'Applied', label: 'Applied', badge: 'bg-slate-100 text-slate-700', dot: 'bg-slate-400', chart: '#94a3b8' },
+      { id: 'Interviewed', label: 'Interviewed', badge: 'bg-amber-100 text-amber-800', dot: 'bg-amber-500', chart: '#f59e0b' },
+      { id: 'Active / Working', label: 'Active / Working', badge: 'bg-emerald-100 text-emerald-700', dot: 'bg-emerald-500', chart: '#10b981' },
+      { id: 'Ended', label: 'Assignment Ended', badge: 'bg-sky-100 text-sky-700', dot: 'bg-sky-500', chart: '#0ea5e9' },
+      { id: 'Fired / Terminated', label: 'Fired / Terminated', badge: 'bg-rose-100 text-rose-700', dot: 'bg-rose-500', chart: '#f43f5e' }
+    ];
+
+    const SUGGESTED_SKILLS = [
+      'Forklift', 'Reach Truck', 'Pallet Jack', 'OSHA-10', 'RF Scanner',
+      'Shipping/Receiving', 'Assembly', 'Heavy Lifting 50lb+', 'MIG Welding',
+      'CNC', 'Maintenance', 'CDL-A', 'Bilingual',
+      'Customer Service', 'Admin / Office', 'Data Entry', 'Excel', 'Sales'
+    ];
+
+    const AVATAR_COLORS = [
+      'bg-indigo-500', 'bg-emerald-500', 'bg-amber-500', 'bg-sky-500',
+      'bg-violet-500', 'bg-rose-500', 'bg-teal-500', 'bg-orange-500'
+    ];
+
+    const SAMPLE_CANDIDATES = [
+      {
+        id: 'c-201',
+        name: 'Marcus Rivera',
+        email: 'marcus.rivera@example.com',
+        phone: '(214) 555-0142',
+        role: 'Forklift Operator',
+        stage: 'Active / Working',
+        rating: 5,
+        source: 'Referral',
+        location: 'Dallas, TX (1st Shift)',
+        experience: '5 years',
+        appliedDate: '2026-10-02',
+        firstInterviewDate: '2026-10-04',
+        startDate: '2026-10-12',
+        endDate: '',
+        fired: false,
+        firedDate: '',
+        endReason: '',
+        skills: ['Forklift', 'Reach Truck', 'OSHA-10', 'RF Scanner'],
+        notes: 'Reliable stand-up and sit-down operator. Never missed a shift at Mid-Cities Distribution.',
+        avatarColor: 'bg-emerald-500',
+        activity: [
+          { id: 'a-1', text: 'Supervisor gave glowing 60-day attendance review.', date: '2026-12-12', type: 'note' },
+          { id: 'a-2', text: 'Started assignment at Mid-Cities Distribution.', date: '2026-10-12', type: 'stage' },
+          { id: 'a-3', text: 'First phone & in-person interview completed.', date: '2026-10-04', type: 'note' }
+        ]
+      },
+      {
+        id: 'c-202',
+        name: 'Derrick Coleman',
+        email: 'derrick.coleman@example.com',
+        phone: '(469) 555-0188',
+        role: 'MIG Welder',
+        stage: 'Interviewed',
+        rating: 5,
+        source: 'Walk-in',
+        location: 'Garland, TX (2nd Shift)',
+        experience: '7 years',
+        appliedDate: '2026-12-15',
+        firstInterviewDate: '2026-12-18',
+        startDate: '',
+        endDate: '',
+        fired: false,
+        firedDate: '',
+        endReason: '',
+        skills: ['MIG Welding', 'TIG Welding', 'OSHA-10', 'Blueprint Reading'],
+        notes: 'Passed weld test prep screen. Waiting on plant manager final shift confirmation.',
+        avatarColor: 'bg-amber-500',
+        activity: [
+          { id: 'a-4', text: 'First interview completed — strong structural steel background.', date: '2026-12-18', type: 'note' },
+          { id: 'a-5', text: 'Walked into branch office with AWS certs.', date: '2026-12-15', type: 'system' }
+        ]
+      },
+      {
+        id: 'c-203',
+        name: 'Elena Gomez',
+        email: 'elena.gomez@example.com',
+        phone: '(972) 555-0129',
+        role: 'Warehouse Associate',
+        stage: 'Active / Working',
+        rating: 4,
+        source: 'Indeed',
+        location: 'Irving, TX (1st Shift)',
+        experience: '3 years',
+        appliedDate: '2026-11-01',
+        firstInterviewDate: '2026-11-03',
+        startDate: '2026-11-09',
+        endDate: '',
+        fired: false,
+        firedDate: '',
+        endReason: '',
+        skills: ['Pallet Jack', 'RF Scanner', 'Shipping/Receiving', 'Bilingual'],
+        notes: 'Fast order picker, bilingual English/Spanish. Open to overtime on Saturdays.',
+        avatarColor: 'bg-indigo-500',
+        activity: [
+          { id: 'a-6', text: 'Started at Lonestar Cold Storage.', date: '2026-11-09', type: 'stage' },
+          { id: 'a-7', text: 'First interview completed via branch recruiter.', date: '2026-11-03', type: 'note' }
+        ]
+      },
+      {
+        id: 'c-204',
+        name: 'Travis Hall',
+        email: 'travis.hall@example.com',
+        phone: '(214) 555-0163',
+        role: 'Forklift Operator',
+        stage: 'Fired / Terminated',
+        rating: 2,
+        source: 'Indeed',
+        location: 'Mesquite, TX (3rd Shift)',
+        experience: '4 years',
+        appliedDate: '2026-08-19',
+        firstInterviewDate: '2026-08-21',
+        startDate: '2026-08-26',
+        endDate: '2026-10-14',
+        fired: true,
+        firedDate: '2026-10-14',
+        endReason: 'No call / no show (3rd attendance point)',
+        skills: ['Forklift', 'Pallet Jack', 'Heavy Lifting 50lb+'],
+        notes: 'Good machine speed when present, but terminated for attendance. Check with branch lead before rehiring.',
+        avatarColor: 'bg-rose-500',
+        activity: [
+          { id: 'a-8', text: 'Fired/Terminated — NCNS on 3rd shift (3rd occurrence).', date: '2026-10-14', type: 'fired' },
+          { id: 'a-9', text: 'Warning issued for late arrival (1 hr 20 min).', date: '2026-09-29', type: 'note' },
+          { id: 'a-10', text: 'Started assignment at Metro Freight Hub.', date: '2026-08-26', type: 'stage' }
+        ]
+      },
+      {
+        id: 'c-205',
+        name: 'Anthony Brooks',
+        email: 'anthony.brooks@example.com',
+        phone: '(817) 555-0154',
+        role: 'CNC Machinist',
+        stage: 'Ended',
+        rating: 4,
+        source: 'Job Fair',
+        location: 'Arlington, TX (1st Shift)',
+        experience: '6 years',
+        appliedDate: '2026-07-08',
+        firstInterviewDate: '2026-07-10',
+        startDate: '2026-07-15',
+        endDate: '2026-11-30',
+        fired: false,
+        firedDate: '',
+        endReason: 'Seasonal contract completed',
+        skills: ['CNC', 'OSHA-10', 'Assembly'],
+        notes: 'Great worker — ended on good terms after peak season wrapped. First call for new CNC orders.',
+        avatarColor: 'bg-sky-500',
+        activity: [
+          { id: 'a-11', text: 'Assignment ended — seasonal contract completed cleanly.', date: '2026-11-30', type: 'stage' },
+          { id: 'a-12', text: 'First interview passed; strong Haas mill experience.', date: '2026-07-10', type: 'note' }
+        ]
+      },
+      {
+        id: 'c-206',
+        name: 'Brianna Flores',
+        email: 'brianna.flores@example.com',
+        phone: '(469) 555-0115',
+        role: 'Assembly Technician',
+        stage: 'Applied',
+        rating: 3,
+        source: 'Facebook',
+        location: 'Plano, TX (1st Shift)',
+        experience: '2 years',
+        appliedDate: '2026-12-21',
+        firstInterviewDate: '',
+        startDate: '',
+        endDate: '',
+        fired: false,
+        firedDate: '',
+        endReason: '',
+        skills: ['Assembly', 'Bilingual', 'Heavy Lifting 50lb+'],
+        notes: 'Available to start immediately. Need to schedule first phone interview.',
+        avatarColor: 'bg-violet-500',
+        activity: [
+          { id: 'a-13', text: 'Applied through Facebook recruiting ad.', date: '2026-12-21', type: 'system' }
+        ]
+      },
+      {
+        id: 'c-207',
+        name: 'Jerome Washington',
+        email: 'jerome.w@example.com',
+        phone: '(214) 555-0190',
+        role: 'Shipping/Receiving Clerk',
+        stage: 'Interviewed',
+        rating: 4,
+        source: 'Text Campaign',
+        location: 'Grand Prairie, TX (2nd Shift)',
+        experience: '4 years',
+        appliedDate: '2026-12-12',
+        firstInterviewDate: '2026-12-16',
+        startDate: '',
+        endDate: '',
+        fired: false,
+        firedDate: '',
+        endReason: '',
+        skills: ['Shipping/Receiving', 'RF Scanner', 'Forklift', 'Pallet Jack'],
+        notes: 'Clean background check pending. Ready to place as soon as client clears start date.',
+        avatarColor: 'bg-teal-500',
+        activity: [
+          { id: 'a-14', text: 'First interview done — very sharp with WMS & BOLs.', date: '2026-12-16', type: 'note' }
+        ]
+      },
+      {
+        id: 'c-208',
+        name: 'Kyle Mercer',
+        email: 'kyle.mercer@example.com',
+        phone: '(972) 555-0171',
+        role: 'Machine Operator',
+        stage: 'Fired / Terminated',
+        rating: 1,
+        source: 'Walk-in',
+        location: 'Carrollton, TX (2nd Shift)',
+        experience: '3 years',
+        appliedDate: '2026-09-05',
+        firstInterviewDate: '2026-09-08',
+        startDate: '2026-09-14',
+        endDate: '2026-11-05',
+        fired: true,
+        firedDate: '2026-11-05',
+        endReason: 'Safety violation — bypassed machine guard',
+        skills: ['Assembly', 'Heavy Lifting 50lb+'],
+        notes: 'Client ended assignment immediately due to safety protocol breach. Do not re-submit.',
+        avatarColor: 'bg-orange-500',
+        activity: [
+          { id: 'a-15', text: 'Fired/Terminated — safety violation reported by plant lead.', date: '2026-11-05', type: 'fired' },
+          { id: 'a-16', text: 'Started at Apex Packaging.', date: '2026-09-14', type: 'stage' }
+        ]
+      }
+    ];
+
+    // App State
+    let state = {
+      candidates: [],
+      view: 'pipeline',
+      search: '',
+      filterRole: 'all',
+      filterStage: 'all',
+      filterFired: 'all',
+      filterSkill: 'all',
+      filterRating: 0,
+      sortField: 'firstInterviewDate',
+      sortDir: 'desc',
+      selectedCandidateId: null,
+      modalRating: 3,
+      modalSkills: [],
+      profile: null,
+      confirmCallback: null
+    };
+
+    let stageChartInstance = null;
+    let skillsChartInstance = null;
+
+    // Helpers
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getInitials(name) {
+      const parts = (name || '?').trim().split(/\s+/);
+      return parts.length >= 2
+        ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+        : parts[0].slice(0, 2).toUpperCase();
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return iso;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatDateShort(iso) {
+      if (!iso) return '—';
+      const parts = iso.split('-').map(Number);
+      if (parts.length !== 3 || !parts[0] || !parts[1] || !parts[2]) return iso;
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    function stageMeta(stageId) {
+      return STAGES.find(s => s.id === stageId) || STAGES[0];
+    }
+
+    function isCandidateFired(c) {
+      return Boolean(c.fired || c.stage === 'Fired / Terminated' || c.firedDate);
+    }
+
+    function normalizeCandidate(c) {
+      return {
+        ...c,
+        skills: Array.isArray(c.skills) ? c.skills : [],
+        activity: Array.isArray(c.activity) ? c.activity : [],
+        firstInterviewDate: c.firstInterviewDate || '',
+        startDate: c.startDate || '',
+        endDate: c.endDate || '',
+        fired: Boolean(c.fired || c.stage === 'Fired / Terminated'),
+        firedDate: c.firedDate || '',
+        endReason: c.endReason || ''
+      };
+    }
+
+    function loadCandidates() {
+      try {
+        const raw = localStorage.getItem(getCandidatesStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed.map(normalizeCandidate);
+        }
+      } catch (e) {
+        // Storage unavailable
+      }
+      return JSON.parse(JSON.stringify(SAMPLE_CANDIDATES)).map(normalizeCandidate);
+    }
+
+    function saveCandidates() {
+      try {
+        localStorage.setItem(getCandidatesStorageKey(), JSON.stringify(state.candidates));
+      } catch (e) {
+        // Ignore storage write failures
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-200`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 2400);
+    }
+
+    function renderStarsHTML(rating, interactive = false, sizeClass = 'w-3.5 h-3.5') {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        const filled = i <= rating;
+        const fillClass = filled ? 'text-amber-400 fill-amber-400' : 'text-slate-300';
+        if (interactive) {
+          html += `<button type="button" data-star="${i}" class="star-btn p-0.5 hover:scale-110 transition focus:outline-none" aria-label="Set rating ${i} stars">
+            <i data-lucide="star" class="${sizeClass} ${fillClass}"></i>
+          </button>`;
+        } else {
+          html += `<i data-lucide="star" class="${sizeClass} ${fillClass}"></i>`;
+        }
+      }
+      return html;
+    }
+
+    function getAllSkillsSorted() {
+      const counts = {};
+      state.candidates.forEach(c => {
+        (c.skills || []).forEach(sk => {
+          const clean = sk.trim();
+          if (clean) counts[clean] = (counts[clean] || 0) + 1;
+        });
+      });
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+        .map(([skill, count]) => ({ skill, count }));
+    }
+
+    function getFilteredCandidates() {
+      const q = state.search.trim().toLowerCase();
+      return state.candidates.filter(c => {
+        if (state.filterRole !== 'all' && c.role !== state.filterRole) return false;
+        if (state.filterStage !== 'all' && c.stage !== state.filterStage) return false;
+        if (state.filterFired === 'fired' && !isCandidateFired(c)) return false;
+        if (state.filterFired === 'eligible' && isCandidateFired(c)) return false;
+        if (state.filterSkill !== 'all') {
+          const hasSkill = (c.skills || []).some(s => s.toLowerCase() === state.filterSkill.toLowerCase());
+          if (!hasSkill) return false;
+        }
+        if (state.filterRating > 0 && (Number(c.rating) || 0) < state.filterRating) return false;
+        if (q) {
+          const skillsStr = (c.skills || []).join(' ');
+          const hay = `${c.name} ${c.email} ${c.phone} ${c.role} ${c.location} ${c.source} ${c.notes} ${c.endReason} ${skillsStr}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function populateFilterOptions() {
+      const roles = [...new Set(state.candidates.map(c => c.role).filter(Boolean))].sort();
+      const roleSelect = document.getElementById('filter-role');
+      const prevRole = state.filterRole;
+      roleSelect.innerHTML = '<option value="all">All Roles / Trades</option>' +
+        roles.map(r => `<option value="${escapeHTML(r)}">${escapeHTML(r)}</option>`).join('');
+      roleSelect.value = roles.includes(prevRole) ? prevRole : 'all';
+      state.filterRole = roleSelect.value;
+
+      const stageSelect = document.getElementById('filter-stage');
+      if (stageSelect.options.length <= 1) {
+        stageSelect.innerHTML = '<option value="all">All Statuses</option>' +
+          STAGES.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+      }
+      stageSelect.value = state.filterStage;
+      document.getElementById('filter-fired').value = state.filterFired;
+
+      const modalStage = document.getElementById('field-stage');
+      if (modalStage.options.length === 0) {
+        modalStage.innerHTML = STAGES.map(s => `<option value="${s.id}">${s.label}</option>`).join('');
+      }
+
+      document.getElementById('role-datalist').innerHTML = roles.map(r => `<option value="${escapeHTML(r)}"></option>`).join('');
+
+      const allSkillNames = [...new Set([...SUGGESTED_SKILLS, ...getAllSkillsSorted().map(x => x.skill)])].sort();
+      document.getElementById('skill-datalist').innerHTML = allSkillNames.map(s => `<option value="${escapeHTML(s)}"></option>`).join('');
+
+      // Render quick skill filter chips
+      const chipContainer = document.getElementById('skill-filter-chips');
+      const topSkills = getAllSkillsSorted().slice(0, 12);
+      if (state.filterSkill !== 'all' && !topSkills.some(s => s.skill.toLowerCase() === state.filterSkill.toLowerCase())) {
+        state.filterSkill = 'all';
+      }
+      chipContainer.innerHTML = `
+        <button type="button" data-skill-chip="all" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+          state.filterSkill === 'all'
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+        }">All</button>
+      ` + topSkills.map(({ skill, count }) => {
+        const active = state.filterSkill.toLowerCase() === skill.toLowerCase();
+        return `<button type="button" data-skill-chip="${escapeHTML(skill)}" class="px-2.5 py-1 rounded-full text-xs font-medium border transition whitespace-nowrap ${
+          active
+            ? 'bg-indigo-600 text-white border-indigo-600'
+            : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+        }">${escapeHTML(skill)} <span class="${active ? 'text-indigo-200' : 'text-slate-400'}">${count}</span></button>`;
+      }).join('');
+
+      chipContainer.querySelectorAll('[data-skill-chip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.skillChip;
+          state.filterSkill = (state.filterSkill === val && val !== 'all') ? 'all' : val;
+          renderAll();
+        });
+      });
+
+      const hasFilters = state.search.trim() !== '' ||
+        state.filterRole !== 'all' ||
+        state.filterStage !== 'all' ||
+        state.filterFired !== 'all' ||
+        state.filterSkill !== 'all' ||
+        state.filterRating > 0;
+      document.getElementById('btn-reset-filters').classList.toggle('hidden', !hasFilters);
+    }
+
+    function renderKPIs() {
+      const total = state.candidates.length;
+      const active = state.candidates.filter(c => c.stage === 'Active / Working').length;
+      const interview = state.candidates.filter(c => c.stage === 'Interviewed' || (c.firstInterviewDate && c.stage === 'Applied')).length;
+      const fired = state.candidates.filter(isCandidateFired).length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-active').textContent = active;
+      document.getElementById('kpi-interview').textContent = interview;
+      document.getElementById('kpi-fired').textContent = fired;
+    }
+
+    function renderPipeline() {
+      const board = document.getElementById('kanban-board');
+      const filtered = getFilteredCandidates();
+      document.getElementById('pipeline-count-label').textContent =
+        `Showing ${filtered.length} of ${state.candidates.length}`;
+
+      const visibleStages = state.filterStage === 'all'
+        ? STAGES
+        : STAGES.filter(s => s.id === state.filterStage);
+
+      board.innerHTML = visibleStages.map(stage => {
+        const items = filtered.filter(c => c.stage === stage.id);
+        return `
+          <div class="kanban-col w-[17.5rem] xl:w-auto xl:min-w-0 shrink-0 bg-slate-100/80 border border-slate-200 rounded-2xl p-3 flex flex-col gap-2.5 min-h-[280px] transition-colors" data-stage="${escapeHTML(stage.id)}">
+            <div class="flex items-center justify-between px-1">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${stage.dot}"></span>
+                <h3 class="text-sm font-semibold text-slate-800">${escapeHTML(stage.label)}</h3>
+              </div>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">${items.length}</span>
+            </div>
+            <div class="flex flex-col gap-2.5 flex-1">
+              ${items.length === 0 ? `
+                <div class="border border-dashed border-slate-300 rounded-xl p-4 text-center text-xs text-slate-400">
+                  Drop applicant here
+                </div>
+              ` : items.map(c => {
+                const fired = isCandidateFired(c);
+                const skillsPreview = (c.skills || []).slice(0, 3);
+                const extraSkills = Math.max(0, (c.skills || []).length - 3);
+                return `
+                  <article class="candidate-card bg-white border ${fired ? 'border-rose-200' : 'border-slate-200'} rounded-xl p-3.5 shadow-sm hover:shadow-md hover:border-indigo-300 cursor-pointer transition select-none"
+                           draggable="true" data-id="${escapeHTML(c.id)}">
+                    <div class="flex items-start gap-2.5">
+                      <div class="w-8 h-8 rounded-lg ${c.avatarColor || 'bg-indigo-500'} text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                        ${escapeHTML(getInitials(c.name))}
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center justify-between gap-1">
+                          <h4 class="text-sm font-semibold text-slate-900 truncate">${escapeHTML(c.name)}</h4>
+                          ${fired ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 shrink-0">Fired</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 truncate">${escapeHTML(c.role)}</p>
+                      </div>
+                    </div>
+
+                    <!-- Skills tags -->
+                    ${skillsPreview.length > 0 ? `
+                      <div class="flex flex-wrap gap-1 mt-2.5">
+                        ${skillsPreview.map(sk => `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHTML(sk)}</span>`).join('')}
+                        ${extraSkills > 0 ? `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">+${extraSkills}</span>` : ''}
+                      </div>
+                    ` : ''}
+
+                    <!-- Compact Dates Grid -->
+                    <div class="grid grid-cols-3 gap-1 mt-2.5 pt-2.5 border-t border-slate-100 text-[10px]">
+                      <div>
+                        <span class="text-slate-400 block">1st Int.</span>
+                        <span class="font-medium text-slate-700">${formatDateShort(c.firstInterviewDate)}</span>
+                      </div>
+                      <div>
+                        <span class="text-slate-400 block">Start</span>
+                        <span class="font-medium text-emerald-700">${formatDateShort(c.startDate)}</span>
+                      </div>
+                      <div>
+                        <span class="text-slate-400 block">${fired ? 'Fired' : 'End'}</span>
+                        <span class="font-medium ${fired ? 'text-rose-600' : 'text-slate-700'}">${formatDateShort(fired ? (c.firedDate || c.endDate) : c.endDate)}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+                      <div class="flex items-center gap-0.5">${renderStarsHTML(c.rating, false, 'w-3 h-3')}</div>
+                      <span class="text-[10px] text-slate-400 truncate max-w-[130px]">${escapeHTML((c.location || c.source || '').split('(')[0].trim())}</span>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      board.querySelectorAll('.candidate-card').forEach(card => {
+        card.addEventListener('click', () => openDrawer(card.dataset.id));
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', card.dataset.id);
+          card.classList.add('dragging');
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      });
+
+      board.querySelectorAll('.kanban-col').forEach(col => {
+        col.addEventListener('dragover', e => {
+          e.preventDefault();
+          col.classList.add('drag-over');
+        });
+        col.addEventListener('dragleave', () => col.classList.remove('drag-over'));
+        col.addEventListener('drop', e => {
+          e.preventDefault();
+          col.classList.remove('drag-over');
+          const id = e.dataTransfer.getData('text/plain');
+          const newStage = col.dataset.stage;
+          if (id && newStage) moveCandidateStage(id, newStage);
+        });
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      const empty = document.getElementById('table-empty');
+      let rows = getFilteredCandidates();
+
+      rows.sort((a, b) => {
+        let va = a[state.sortField] ?? '';
+        let vb = b[state.sortField] ?? '';
+        if (state.sortField === 'endDate') {
+          va = isCandidateFired(a) ? (a.firedDate || a.endDate || '') : (a.endDate || '');
+          vb = isCandidateFired(b) ? (b.firedDate || b.endDate || '') : (b.endDate || '');
+        }
+        if (state.sortField === 'rating') {
+          va = Number(va) || 0;
+          vb = Number(vb) || 0;
+        } else {
+          va = String(va).toLowerCase();
+          vb = String(vb).toLowerCase();
+        }
+        if (va < vb) return state.sortDir === 'asc' ? -1 : 1;
+        if (va > vb) return state.sortDir === 'asc' ? 1 : -1;
+        return 0;
+      });
+
+      document.querySelectorAll('[data-sort]').forEach(th => {
+        const span = th.querySelector('.sort-indicator');
+        span.textContent = th.dataset.sort === state.sortField ? (state.sortDir === 'asc' ? ' ↑' : ' ↓') : '';
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map(c => {
+        const meta = stageMeta(c.stage);
+        const fired = isCandidateFired(c);
+        const endVal = fired ? (c.firedDate || c.endDate) : c.endDate;
+        const skills = (c.skills || []).slice(0, 2);
+        const extra = Math.max(0, (c.skills || []).length - 2);
+        return `
+          <tr class="hover:bg-slate-50 transition cursor-pointer" data-row-id="${escapeHTML(c.id)}">
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg ${c.avatarColor || 'bg-indigo-500'} text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                  ${escapeHTML(getInitials(c.name))}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-medium text-slate-900 truncate flex items-center gap-1.5">
+                    <span>${escapeHTML(c.name)}</span>
+                    ${fired ? '<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700">Fired</span>' : ''}
+                  </div>
+                  <div class="text-xs text-slate-500 truncate">${escapeHTML(c.role)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="px-4 py-3" data-stop-row>
+              <select class="table-stage-select text-xs font-medium px-2.5 py-1 rounded-full border-0 cursor-pointer focus:ring-2 focus:ring-indigo-500 ${meta.badge}" data-id="${escapeHTML(c.id)}">
+                ${STAGES.map(s => `<option value="${escapeHTML(s.id)}" ${s.id === c.stage ? 'selected' : ''}>${escapeHTML(s.label)}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap gap-1 max-w-[180px]">
+                ${skills.length ? skills.map(sk => `<span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">${escapeHTML(sk)}</span>`).join('') : '<span class="text-xs text-slate-400">—</span>'}
+                ${extra > 0 ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">+${extra}</span>` : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-slate-600 whitespace-nowrap text-xs">${formatDate(c.firstInterviewDate)}</td>
+            <td class="px-4 py-3 text-emerald-700 font-medium whitespace-nowrap text-xs">${formatDate(c.startDate)}</td>
+            <td class="px-4 py-3 whitespace-nowrap text-xs">
+              ${fired
+                ? `<span class="text-rose-600 font-semibold">${formatDate(endVal)}</span><span class="block text-[10px] text-rose-500 truncate max-w-[130px]" title="${escapeHTML(c.endReason || 'Terminated')}">${escapeHTML(c.endReason || 'Terminated')}</span>`
+                : `<span class="text-slate-600">${formatDate(endVal)}</span>`
+              }
+            </td>
+            <td class="px-4 py-3">
+              <div class="flex items-center gap-0.5">${renderStarsHTML(c.rating, false, 'w-3.5 h-3.5')}</div>
+            </td>
+            <td class="px-4 py-3 text-right whitespace-nowrap" data-stop-row>
+              <button class="btn-row-edit p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" data-id="${escapeHTML(c.id)}" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+              <button class="btn-row-delete p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" data-id="${escapeHTML(c.id)}" title="Delete">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('tr[data-row-id]').forEach(tr => {
+        tr.addEventListener('click', e => {
+          if (e.target.closest('[data-stop-row]')) return;
+          openDrawer(tr.dataset.rowId);
+        });
+      });
+
+      tbody.querySelectorAll('.table-stage-select').forEach(sel => {
+        sel.addEventListener('change', () => moveCandidateStage(sel.dataset.id, sel.value));
+      });
+
+      tbody.querySelectorAll('.btn-row-edit').forEach(btn => {
+        btn.addEventListener('click', () => openCandidateModal(btn.dataset.id));
+      });
+
+      tbody.querySelectorAll('.btn-row-delete').forEach(btn => {
+        btn.addEventListener('click', () => confirmDeleteCandidate(btn.dataset.id));
+      });
+    }
+
+    function renderAnalytics() {
+      const stageCounts = STAGES.map(s => state.candidates.filter(c => c.stage === s.id).length);
+      const stageCanvas = document.getElementById('chart-stage');
+
+      if (stageChartInstance) stageChartInstance.destroy();
+      if (window.Chart && stageCanvas) {
+        stageChartInstance = new Chart(stageCanvas, {
+          type: 'bar',
+          data: {
+            labels: STAGES.map(s => s.label),
+            datasets: [{
+              label: 'Applicants',
+              data: stageCounts,
+              backgroundColor: STAGES.map(s => s.chart),
+              borderRadius: 8,
+              maxBarThickness: 48
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const topSkills = getAllSkillsSorted().slice(0, 8);
+      const skillsCanvas = document.getElementById('chart-skills');
+      if (skillsChartInstance) skillsChartInstance.destroy();
+      if (window.Chart && skillsCanvas) {
+        skillsChartInstance = new Chart(skillsCanvas, {
+          type: 'bar',
+          data: {
+            labels: topSkills.length ? topSkills.map(s => s.skill) : ['No skills'],
+            datasets: [{
+              label: 'Applicants',
+              data: topSkills.length ? topSkills.map(s => s.count) : [0],
+              backgroundColor: '#6366f1',
+              borderRadius: 6,
+              maxBarThickness: 28
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
+              y: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const roleStats = {};
+      state.candidates.forEach(c => {
+        if (!roleStats[c.role]) roleStats[c.role] = { total: 0, active: 0, fired: 0 };
+        roleStats[c.role].total++;
+        if (c.stage === 'Active / Working') roleStats[c.role].active++;
+        if (isCandidateFired(c)) roleStats[c.role].fired++;
+      });
+      const container = document.getElementById('role-breakdown');
+      const roleEntries = Object.entries(roleStats).sort((a, b) => b[1].total - a[1].total);
+      container.innerHTML = roleEntries.length === 0
+        ? '<p class="text-sm text-slate-500 col-span-full">Add applicants to see trade breakdown metrics.</p>'
+        : roleEntries.map(([role, st]) => `
+            <div class="border border-slate-200 rounded-xl p-3.5 bg-slate-50/70">
+              <p class="text-sm font-semibold text-slate-900 truncate">${escapeHTML(role)}</p>
+              <div class="flex items-center gap-3 mt-2 text-xs text-slate-600">
+                <span><strong class="text-slate-900">${st.total}</strong> total</span>
+                <span><strong class="text-emerald-600">${st.active}</strong> working</span>
+                <span><strong class="text-rose-600">${st.fired}</strong> fired</span>
+              </div>
+            </div>
+          `).join('');
+    }
+
+    function renderAll() {
+      populateFilterOptions();
+      renderKPIs();
+
+      document.getElementById('view-pipeline').classList.toggle('hidden', state.view !== 'pipeline');
+      document.getElementById('view-table').classList.toggle('hidden', state.view !== 'table');
+      document.getElementById('view-analytics').classList.toggle('hidden', state.view !== 'analytics');
+      document.getElementById('filters-bar').classList.toggle('hidden', state.view === 'analytics');
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        const isActive = btn.dataset.view === state.view;
+        if (btn.closest('nav')) {
+          btn.className = `view-tab px-3.5 py-1.5 rounded-lg text-sm font-medium transition flex items-center gap-1.5 ${
+            isActive ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        } else {
+          btn.className = `view-tab flex-1 justify-center px-3 py-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1.5 ${
+            isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100'
+          }`;
+        }
+      });
+
+      if (state.view === 'pipeline') renderPipeline();
+      if (state.view === 'table') renderTable();
+      if (state.view === 'analytics') renderAnalytics();
+
+      if (state.selectedCandidateId) {
+        const stillExists = state.candidates.some(c => c.id === state.selectedCandidateId);
+        if (stillExists) renderDrawerContent(state.selectedCandidateId);
+        else closeDrawer();
+      }
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Mutations
+    function moveCandidateStage(id, newStage) {
+      const c = state.candidates.find(item => item.id === id);
+      if (!c || c.stage === newStage) return;
+      const prev = c.stage;
+      c.stage = newStage;
+      const today = todayISO();
+
+      // Helpful auto-date fills for recruiters (only when blank)
+      if (newStage === 'Interviewed' && !c.firstInterviewDate) c.firstInterviewDate = today;
+      if (newStage === 'Active / Working' && !c.startDate) c.startDate = today;
+      if (newStage === 'Ended' && !c.endDate) c.endDate = today;
+      if (newStage === 'Fired / Terminated') {
+        c.fired = true;
+        if (!c.firedDate) c.firedDate = today;
+        if (!c.endDate) c.endDate = today;
+      }
+
+      c.activity = c.activity || [];
+      c.activity.unshift({
+        id: 'a-' + Date.now(),
+        text: newStage === 'Fired / Terminated'
+          ? `Marked Fired / Terminated (from ${prev}).`
+          : `Status changed from ${prev} to ${newStage}.`,
+        date: today,
+        type: newStage === 'Fired / Terminated' ? 'fired' : 'stage'
+      });
+      saveCandidates();
+      renderAll();
+      showToast(`${c.name} → ${newStage}`, newStage === 'Fired / Terminated' ? 'error' : 'success');
+    }
+
+    function updateCandidateRating(id, rating) {
+      const c = state.candidates.find(item => item.id === id);
+      if (!c) return;
+      c.rating = rating;
+      saveCandidates();
+      renderAll();
+      showToast(`Updated rating for ${c.name} to ${rating}★`, 'info');
+    }
+
+    function addSkillToModal(rawSkill) {
+      const sk = rawSkill.trim();
+      if (!sk) return;
+      if (!state.modalSkills.some(s => s.toLowerCase() === sk.toLowerCase())) {
+        state.modalSkills.push(sk);
+        renderModalSkills();
+      }
+      document.getElementById('field-skill-input').value = '';
+    }
+
+    function renderModalSkills() {
+      const wrap = document.getElementById('modal-skills-list');
+      wrap.innerHTML = state.modalSkills.map((sk, idx) => `
+        <span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          ${escapeHTML(sk)}
+          <button type="button" data-remove-modal-skill="${idx}" class="hover:text-rose-600 focus:outline-none" aria-label="Remove ${escapeHTML(sk)}">&times;</button>
+        </span>
+      `).join('');
+      wrap.querySelectorAll('[data-remove-modal-skill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalSkills.splice(Number(btn.dataset.removeModalSkill), 1);
+          renderModalSkills();
+        });
+      });
+
+      const presetWrap = document.getElementById('modal-preset-skills');
+      if (presetWrap) {
+        const lowerSet = new Set(state.modalSkills.map(s => s.toLowerCase()));
+        const presets = [...new Set([...SUGGESTED_SKILLS, ...getAllSkillsSorted().map(x => x.skill)])];
+        presetWrap.innerHTML = presets.map(sk => {
+          const added = lowerSet.has(sk.toLowerCase());
+          return `<button type="button" data-preset-skill="${escapeHTML(sk)}" class="text-[11px] font-medium px-2 py-0.5 rounded-full border transition ${
+            added
+              ? 'bg-indigo-600 text-white border-indigo-600 cursor-default'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700'
+          }">${added ? '✓ ' : '+ '}${escapeHTML(sk)}</button>`;
+        }).join('');
+        presetWrap.querySelectorAll('[data-preset-skill]').forEach(btn => {
+          btn.addEventListener('click', () => addSkillToModal(btn.dataset.presetSkill));
+        });
+      }
+    }
+
+    function toggleFiredFieldsVisibility() {
+      const checked = document.getElementById('field-fired').checked;
+      document.getElementById('fired-fields-wrap').classList.toggle('hidden', !checked);
+      if (checked && !document.getElementById('field-fired-date').value) {
+        document.getElementById('field-fired-date').value = document.getElementById('field-end-date').value || todayISO();
+      }
+    }
+
+    function openCandidateModal(editId = null) {
+      const modal = document.getElementById('modal-candidate');
+      const form = document.getElementById('form-candidate');
+      form.reset();
+
+      if (editId) {
+        const c = state.candidates.find(item => item.id === editId);
+        if (!c) return;
+        document.getElementById('modal-title').textContent = 'Edit Applicant';
+        document.getElementById('btn-save-candidate').textContent = 'Save Changes';
+        document.getElementById('field-id').value = c.id;
+        document.getElementById('field-name').value = c.name || '';
+        document.getElementById('field-email').value = c.email || '';
+        document.getElementById('field-phone').value = c.phone || '';
+        document.getElementById('field-role').value = c.role || '';
+        document.getElementById('field-stage').value = c.stage || 'Applied';
+        document.getElementById('field-source').value = c.source || 'Walk-in';
+        document.getElementById('field-location').value = c.location || '';
+        document.getElementById('field-experience').value = c.experience || '';
+        document.getElementById('field-first-interview').value = c.firstInterviewDate || '';
+        document.getElementById('field-start-date').value = c.startDate || '';
+        document.getElementById('field-end-date').value = c.endDate || '';
+        document.getElementById('field-fired').checked = isCandidateFired(c);
+        document.getElementById('field-fired-date').value = c.firedDate || '';
+        document.getElementById('field-end-reason').value = c.endReason || '';
+        document.getElementById('field-notes').value = c.notes || '';
+        state.modalRating = Number(c.rating) || 3;
+        state.modalSkills = [...(c.skills || [])];
+      } else {
+        document.getElementById('modal-title').textContent = 'Add Applicant';
+        document.getElementById('btn-save-candidate').textContent = 'Add Applicant';
+        document.getElementById('field-id').value = '';
+        document.getElementById('field-stage').value = 'Applied';
+        document.getElementById('field-fired').checked = false;
+        state.modalRating = 3;
+        state.modalSkills = [];
+      }
+
+      toggleFiredFieldsVisibility();
+      renderModalSkills();
+      renderModalStars();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('field-name').focus();
+    }
+
+    function renderModalStars() {
+      const container = document.getElementById('modal-stars');
+      container.innerHTML = renderStarsHTML(state.modalRating, true, 'w-5 h-5');
+      container.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.modalRating = Number(btn.dataset.star);
+          renderModalStars();
+        });
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeCandidateModal() {
+      const modal = document.getElementById('modal-candidate');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openDrawer(id) {
+      const c = state.candidates.find(item => item.id === id);
+      if (!c) return;
+      state.selectedCandidateId = id;
+      renderDrawerContent(id);
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderDrawerContent(id) {
+      const c = state.candidates.find(item => item.id === id);
+      if (!c) return;
+      const fired = isCandidateFired(c);
+
+      const avatar = document.getElementById('drawer-avatar');
+      avatar.className = `w-12 h-12 rounded-xl flex items-center justify-center text-white font-semibold text-base shrink-0 ${c.avatarColor || 'bg-indigo-500'}`;
+      avatar.textContent = getInitials(c.name);
+
+      document.getElementById('drawer-name').textContent = c.name;
+      document.getElementById('drawer-role').textContent = c.role;
+      document.getElementById('drawer-fired-pill').classList.toggle('hidden', !fired);
+
+      const banner = document.getElementById('drawer-fired-banner');
+      banner.classList.toggle('hidden', !fired);
+      if (fired) {
+        document.getElementById('drawer-fired-date-inline').textContent = c.firedDate ? `on ${formatDate(c.firedDate)}` : '';
+        document.getElementById('drawer-fired-reason').textContent = c.endReason || 'No termination reason recorded.';
+      }
+
+      document.getElementById('drawer-first-interview').textContent = formatDate(c.firstInterviewDate);
+      document.getElementById('drawer-start-date').textContent = formatDate(c.startDate);
+      document.getElementById('drawer-end-label').textContent = fired ? 'Fired Date' : 'End Date';
+      const endEl = document.getElementById('drawer-end-date');
+      endEl.textContent = formatDate(fired ? (c.firedDate || c.endDate) : c.endDate);
+      endEl.className = `text-xs font-semibold mt-1 ${fired ? 'text-rose-600' : 'text-slate-900'}`;
+
+      document.getElementById('drawer-source').textContent = c.source || 'Other';
+      document.getElementById('drawer-email').textContent = c.email || 'No email listed';
+      document.getElementById('btn-copy-email').classList.toggle('hidden', !c.email);
+      document.getElementById('drawer-phone').textContent = c.phone || 'No phone listed';
+      document.getElementById('btn-copy-phone').classList.toggle('hidden', !c.phone);
+      document.getElementById('drawer-location').textContent = c.location || 'Location / shift not specified';
+      document.getElementById('drawer-experience').textContent = c.experience ? `${c.experience} experience` : 'Experience not specified';
+      document.getElementById('drawer-notes').textContent = c.notes || 'No summary notes yet.';
+
+      const stageWrap = document.getElementById('drawer-stages');
+      stageWrap.innerHTML = STAGES.map(s => {
+        const active = s.id === c.stage;
+        return `<button type="button" data-drawer-stage="${escapeHTML(s.id)}" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border transition ${
+          active ? `${s.badge} border-current` : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+        }">${escapeHTML(s.label)}</button>`;
+      }).join('');
+      stageWrap.querySelectorAll('[data-drawer-stage]').forEach(btn => {
+        btn.addEventListener('click', () => moveCandidateStage(c.id, btn.dataset.drawerStage));
+      });
+
+      const skillsWrap = document.getElementById('drawer-skills');
+      const skills = c.skills || [];
+      skillsWrap.innerHTML = skills.length === 0
+        ? '<span class="text-xs text-slate-400">No skills tagged yet.</span>'
+        : skills.map((sk, idx) => `
+            <span class="inline-flex items-center gap-1 text-xs font-medium px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+              ${escapeHTML(sk)}
+              <button type="button" data-remove-drawer-skill="${idx}" class="hover:text-rose-600 focus:outline-none" aria-label="Remove ${escapeHTML(sk)}">&times;</button>
+            </span>
+          `).join('');
+      skillsWrap.querySelectorAll('[data-remove-drawer-skill]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          c.skills.splice(Number(btn.dataset.removeDrawerSkill), 1);
+          saveCandidates();
+          renderAll();
+        });
+      });
+
+      const dPreset = document.getElementById('drawer-preset-skills');
+      if (dPreset) {
+        const lowerSet = new Set(skills.map(s => s.toLowerCase()));
+        const available = SUGGESTED_SKILLS.filter(sk => !lowerSet.has(sk.toLowerCase())).slice(0, 8);
+        dPreset.innerHTML = available.map(sk =>
+          `<button type="button" data-drawer-preset="${escapeHTML(sk)}" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700 transition">+ ${escapeHTML(sk)}</button>`
+        ).join('');
+        dPreset.querySelectorAll('[data-drawer-preset]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            c.skills = c.skills || [];
+            c.skills.push(btn.dataset.drawerPreset);
+            saveCandidates();
+            renderAll();
+            showToast(`Added skill "${btn.dataset.drawerPreset}"`, 'success');
+          });
+        });
+      }
+
+      const starsWrap = document.getElementById('drawer-stars');
+      starsWrap.innerHTML = renderStarsHTML(c.rating, true, 'w-4 h-4');
+      starsWrap.querySelectorAll('.star-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCandidateRating(c.id, Number(btn.dataset.star)));
+      });
+
+      const activityWrap = document.getElementById('drawer-activity');
+      const items = c.activity || [];
+      activityWrap.innerHTML = items.length === 0
+        ? '<li class="text-xs text-slate-400">No notes recorded yet.</li>'
+        : items.map(a => `
+            <li class="flex items-start gap-2.5 text-sm">
+              <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                a.type === 'fired' ? 'bg-rose-500' : a.type === 'stage' ? 'bg-indigo-500' : a.type === 'note' ? 'bg-amber-500' : 'bg-slate-300'
+              }"></span>
+              <div class="min-w-0 flex-1">
+                <p class="text-slate-700 leading-snug">${escapeHTML(a.text)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${formatDate(a.date)}</p>
+              </div>
+            </li>
+          `).join('');
+    }
+
+    function closeDrawer() {
+      state.selectedCandidateId = null;
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+    }
+
+    function openConfirm(title, message, okLabel, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('btn-confirm-ok').textContent = okLabel;
+      state.confirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.confirmCallback = null;
+    }
+
+    function confirmDeleteCandidate(id) {
+      const c = state.candidates.find(item => item.id === id);
+      if (!c) return;
+      openConfirm(
+        'Delete applicant?',
+        `Remove ${c.name} (${c.role}) and all associated dates, skills, and notes from your tracker?`,
+        'Delete',
+        () => {
+          state.candidates = state.candidates.filter(item => item.id !== id);
+          if (state.selectedCandidateId === id) closeDrawer();
+          saveCandidates();
+          renderAll();
+          showToast(`Deleted ${c.name}`, 'info');
+        }
+      );
+    }
+
+    // CSV Export & Import
+    function csvCell(val) {
+      const s = String(val ?? '').replace(/"/g, '""');
+      return `"${s}"`;
+    }
+
+    function exportCSV() {
+      const headers = ['Name', 'Phone', 'Email', 'Role', 'Status', 'Skills', 'FirstInterviewDate', 'StartDate', 'EndDate', 'Fired', 'FiredDate', 'EndReason', 'Rating', 'Source', 'Location', 'Experience', 'Notes'];
+      const lines = [headers.join(',')];
+      state.candidates.forEach(c => {
+        lines.push([
+          csvCell(c.name), csvCell(c.phone), csvCell(c.email), csvCell(c.role),
+          csvCell(c.stage), csvCell((c.skills || []).join('; ')),
+          csvCell(c.firstInterviewDate), csvCell(c.startDate), csvCell(c.endDate),
+          csvCell(isCandidateFired(c) ? 'Yes' : 'No'), csvCell(c.firedDate), csvCell(c.endReason),
+          csvCell(c.rating), csvCell(c.source), csvCell(c.location),
+          csvCell(c.experience), csvCell(c.notes)
+        ].join(','));
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `talentflow_roster_${todayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${state.candidates.length} applicants to CSV`, 'success');
+    }
+
+    function parseCSVLine(line) {
+      const result = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"' && inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === ',' && !inQuotes) {
+          result.push(cur);
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      result.push(cur);
+      return result;
+    }
+
+    function handleCSVImport(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = String(e.target.result || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        const lines = text.split('\n').filter(l => l.trim() !== '');
+        if (lines.length < 2) {
+          showToast('CSV file appears empty', 'error');
+          return;
+        }
+        const headers = parseCSVLine(lines[0]).map(h => h.trim().toLowerCase());
+        const idx = name => headers.findIndex(h => h.includes(name));
+        let added = 0;
+        const validStages = STAGES.map(s => s.id.toLowerCase());
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = parseCSVLine(lines[i]);
+          const get = key => {
+            const k = idx(key);
+            return k >= 0 ? (cols[k] ?? '').trim() : '';
+          };
+          const name = get('name') || (cols[0] ?? '').trim();
+          if (!name) continue;
+          const rawStage = get('status') || get('stage') || 'Applied';
+          const matchedIdx = validStages.indexOf(rawStage.toLowerCase());
+          const stage = matchedIdx >= 0 ? STAGES[matchedIdx].id : 'Applied';
+          const skillsRaw = get('skill');
+          const skills = skillsRaw ? skillsRaw.split(/[;|]/).map(s => s.trim()).filter(Boolean) : [];
+          const firedFlag = ['yes', 'true', '1', 'y'].includes(get('fired').toLowerCase()) || stage === 'Fired / Terminated';
+          const ratingRaw = Number(get('rating') || 3);
+          const rating = isNaN(ratingRaw) ? 3 : Math.min(5, Math.max(1, Math.round(ratingRaw)));
+
+          state.candidates.unshift(normalizeCandidate({
+            id: 'c-' + Date.now() + '-' + i,
+            name,
+            phone: get('phone'),
+            email: get('email'),
+            role: get('role') || 'Warehouse Associate',
+            stage,
+            rating,
+            source: get('source') || 'Other',
+            location: get('location'),
+            experience: get('experience'),
+            appliedDate: todayISO(),
+            firstInterviewDate: get('interview'),
+            startDate: get('start'),
+            endDate: get('enddate') || get('end date'),
+            fired: firedFlag,
+            firedDate: get('fireddate') || get('fired date'),
+            endReason: get('reason'),
+            skills,
+            notes: get('notes'),
+            avatarColor: AVATAR_COLORS[(state.candidates.length + i) % AVATAR_COLORS.length],
+            activity: [{ id: 'a-' + Date.now() + '-' + i, text: 'Imported from CSV.', date: todayISO(), type: 'system' }]
+          }));
+          added++;
+        }
+
+        if (added > 0) {
+          saveCandidates();
+          renderAll();
+          showToast(`Imported ${added} applicant${added === 1 ? '' : 's'}`, 'success');
+        } else {
+          showToast('No valid applicant rows found in CSV', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copyText(text, label = 'Copied') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`${label} copied to clipboard`, 'success'),
+          () => fallbackCopy(text, label)
+        );
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied to clipboard`, 'success');
+      } catch (e) {
+        showToast(`Could not copy ${label.toLowerCase()}`, 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Profile, Backup/Restore JSON & Sign-In
+    function openProfileModal() {
+      const p = state.profile || {};
+      const displayName = p.name || (p.email ? p.email.split('@')[0] : 'Me');
+      document.getElementById('profile-modal-avatar').textContent = getInitials(displayName);
+      document.getElementById('profile-name').value = p.name || '';
+      document.getElementById('profile-email').value = p.email || '';
+      document.getElementById('profile-branch').value = p.branch || '';
+      document.getElementById('profile-pin').value = p.pin || '';
+      updatePasswordRuleUI('profile-pw-rules', p.pin || '');
+      const provMap = {
+        google: 'Gmail / Google workspace (local)',
+        outlook: 'Outlook / Microsoft workspace (local)',
+        email: 'Email workspace (local)'
+      };
+      document.getElementById('profile-provider-badge').textContent = p.provider ? (provMap[p.provider] || 'Local personal workspace') : 'Local personal workspace';
+      document.getElementById('btn-signout').classList.toggle('hidden', !state.profile);
+      const modal = document.getElementById('modal-profile');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('modal-profile');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSigninModal(presetProvider = 'email') {
+      closeProfileModal();
+      document.getElementById('signin-provider').value = presetProvider;
+      const emailInput = document.getElementById('signin-email');
+      const hint = document.getElementById('oauth-hint');
+      if (presetProvider === 'google') {
+        emailInput.placeholder = 'yourname@gmail.com';
+        hint.textContent = 'Enter your Gmail address to open or create your private browser workspace. For live Google OAuth login across devices, connect Supabase or Firebase when hosted.';
+      } else if (presetProvider === 'outlook') {
+        emailInput.placeholder = 'yourname@outlook.com';
+        hint.textContent = 'Enter your Outlook / Microsoft address to open or create your private browser workspace. For live Microsoft OAuth login across devices, connect Supabase or Firebase when hosted.';
+      } else {
+        emailInput.placeholder = 'you@gmail.com or you@outlook.com';
+        hint.textContent = 'Enter your Gmail or Outlook address below to open your private workspace in this browser. Live Google/Microsoft OAuth can be added when hosted online with Supabase or Firebase.';
+      }
+
+      // Render saved profiles
+      const profiles = Object.values(loadProfiles());
+      const wrap = document.getElementById('saved-accounts-wrap');
+      const list = document.getElementById('saved-accounts-list');
+      wrap.classList.toggle('hidden', profiles.length === 0);
+      list.innerHTML = profiles.map(pr => {
+        const name = pr.name || pr.email.split('@')[0];
+        return `<button type="button" data-quick-email="${escapeHTML(pr.email)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-left transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center shrink-0">${escapeHTML(getInitials(name))}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-900 truncate">${escapeHTML(name)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHTML(pr.email)}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-medium text-indigo-600 shrink-0">${pr.pin ? 'Locked' : 'Open'}</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-quick-email]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const email = btn.dataset.quickEmail;
+          const found = profiles.find(x => x.email === email);
+          if (!found) return;
+          document.getElementById('signin-email').value = found.email;
+          document.getElementById('signin-name').value = found.name || '';
+          document.getElementById('signin-branch').value = found.branch || '';
+          document.getElementById('signin-provider').value = found.provider || 'email';
+          if (found.pin) {
+            document.getElementById('signin-pin').focus();
+            showToast('Enter your password to unlock', 'info');
+          } else {
+            switchToProfile(found, false);
+          }
+        });
+      });
+
+      const modal = document.getElementById('modal-signin');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeSigninModal() {
+      const modal = document.getElementById('modal-signin');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchToProfile(profile, seedSamplesIfEmpty = true) {
+      setActiveProfile(profile);
+      const key = getCandidatesStorageKey();
+      let existing = null;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) existing = parsed.map(normalizeCandidate);
+        }
+      } catch (e) {}
+
+      if (existing) {
+        state.candidates = existing;
+      } else if (seedSamplesIfEmpty) {
+        state.candidates = JSON.parse(JSON.stringify(SAMPLE_CANDIDATES)).map(normalizeCandidate);
+        saveCandidates();
+      } else {
+        state.candidates = [];
+        saveCandidates();
+      }
+
+      closeSigninModal();
+      showAppShell();
+      renderAll();
+      showToast(`Signed in as ${profile.name || profile.email}`, 'success');
+    }
+
+    function backupJSON() {
+      const payload = {
+        app: 'TalentFlow Industrial Staffing',
+        version: 2,
+        exportedAt: new Date().toISOString(),
+        profile: state.profile,
+        candidates: state.candidates
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = state.profile && state.profile.name
+        ? state.profile.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')
+        : 'my';
+      a.download = `talentflow_${slug}_backup_${todayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Full backup (.json) downloaded', 'success');
+    }
+
+    function handleJSONRestore(file) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = JSON.parse(String(e.target.result || ''));
+          const restoredCandidates = Array.isArray(data) ? data : data.candidates;
+          if (!Array.isArray(restoredCandidates)) {
+            showToast('Invalid backup file', 'error');
+            return;
+          }
+          state.candidates = restoredCandidates.map(normalizeCandidate);
+          if (data.profile && data.profile.email) {
+            setActiveProfile(data.profile);
+          }
+          saveCandidates();
+          closeProfileModal();
+          renderAll();
+          showToast(`Restored ${state.candidates.length} applicants from backup`, 'success');
+        } catch (err) {
+          showToast('Could not read JSON backup file', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function showLandingPage() {
+      document.getElementById('landing-page').classList.remove('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.add('hidden');
+      shell.classList.remove('flex');
+
+      const profiles = Object.values(loadProfiles());
+      const wrap = document.getElementById('landing-saved-wrap');
+      const list = document.getElementById('landing-saved-list');
+      wrap.classList.toggle('hidden', profiles.length === 0);
+      list.innerHTML = profiles.map(pr => {
+        const name = pr.name || pr.email.split('@')[0];
+        return `<button type="button" data-landing-email="${escapeHTML(pr.email)}" class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 text-left transition">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold flex items-center justify-center shrink-0">${escapeHTML(getInitials(name))}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-900 truncate">${escapeHTML(name)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHTML(pr.email)}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-medium text-indigo-600 shrink-0">${pr.pin ? 'Locked' : 'Open'}</span>
+        </button>`;
+      }).join('');
+      list.querySelectorAll('[data-landing-email]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const found = profiles.find(x => x.email === btn.dataset.landingEmail);
+          if (!found) return;
+          document.getElementById('landing-email').value = found.email;
+          document.getElementById('landing-name').value = found.name || '';
+          document.getElementById('landing-branch').value = found.branch || '';
+          document.getElementById('landing-provider').value = found.provider || 'email';
+          if (found.pin) {
+            document.getElementById('landing-pin').focus();
+            showToast('Enter your password to unlock', 'info');
+          } else {
+            switchToProfile(found, false);
+          }
+        });
+      });
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function showAppShell() {
+      document.getElementById('landing-page').classList.add('hidden');
+      const shell = document.getElementById('app-shell');
+      shell.classList.remove('hidden');
+      shell.classList.add('flex');
+    }
+
+    function checkPasswordRules(pw) {
+      return {
+        len: pw.length >= 6,
+        upper: /[A-Z]/.test(pw),
+        num: /[0-9]/.test(pw),
+        sym: /[^A-Za-z0-9]/.test(pw)
+      };
+    }
+
+    function isValidPassword(pw) {
+      const r = checkPasswordRules(pw || '');
+      return r.len && r.upper && r.num && r.sym;
+    }
+
+    function updatePasswordRuleUI(containerId, pw) {
+      const wrap = document.getElementById(containerId);
+      if (!wrap) return;
+      const r = checkPasswordRules(pw || '');
+      const labels = {
+        len: '6+ characters',
+        upper: 'Uppercase (A-Z)',
+        num: 'Number (0-9)',
+        sym: 'Symbol (!@#$)'
+      };
+      Object.keys(labels).forEach(k => {
+        const el = wrap.querySelector(`[data-rule="${k}"]`);
+        if (!el) return;
+        const ok = r[k];
+        el.textContent = `${ok ? '✓' : '○'} ${labels[k]}`;
+        el.className = ok ? 'text-emerald-600 font-medium' : 'text-slate-400';
+      });
+    }
+
+    const THEME_KEY = 'talentflow_theme_v1';
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0f172a' : '#4f46e5');
+      document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', isDark));
+      document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', !isDark));
+      document.querySelectorAll('.theme-label').forEach(el => { el.textContent = isDark ? 'Light' : 'Dark'; });
+      try {
+        localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      } catch (e) {}
+      if (window.Chart) {
+        Chart.defaults.color = isDark ? '#cbd5e1' : '#475569';
+        Chart.defaults.borderColor = isDark ? '#1e293b' : '#f1f5f9';
+      }
+      if (state.view === 'analytics') renderAnalytics();
+    }
+
+    function loadTheme() {
+      try {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === 'dark' || saved === 'light') return saved;
+      } catch (e) {}
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+
+    // Event Wiring
+    function init() {
+      applyTheme(loadTheme());
+      document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+          applyTheme(next);
+        });
+      });
+      document.getElementById('landing-pin').addEventListener('input', e => updatePasswordRuleUI('landing-pw-rules', e.target.value));
+      document.getElementById('signin-pin').addEventListener('input', e => updatePasswordRuleUI('signin-pw-rules', e.target.value));
+      document.getElementById('profile-pin').addEventListener('input', e => updatePasswordRuleUI('profile-pw-rules', e.target.value));
+      state.profile = loadActiveProfile();
+      updateHeaderProfileUI();
+      state.candidates = loadCandidates();
+
+      if (state.profile) {
+        showAppShell();
+      } else {
+        showLandingPage();
+      }
+
+      // Landing Page Sign-On Wiring
+      document.getElementById('landing-oauth-google').addEventListener('click', () => {
+        document.getElementById('landing-provider').value = 'google';
+        const inp = document.getElementById('landing-email');
+        inp.placeholder = 'yourname@gmail.com';
+        inp.focus();
+      });
+      document.getElementById('landing-oauth-outlook').addEventListener('click', () => {
+        document.getElementById('landing-provider').value = 'outlook';
+        const inp = document.getElementById('landing-email');
+        inp.placeholder = 'yourname@outlook.com';
+        inp.focus();
+      });
+      document.getElementById('btn-landing-guest').addEventListener('click', () => {
+        state.candidates = loadCandidates();
+        showAppShell();
+        renderAll();
+      });
+      document.getElementById('form-landing-signin').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('landing-email').value.trim().toLowerCase();
+        if (!email) return;
+        const name = document.getElementById('landing-name').value.trim();
+        const branch = document.getElementById('landing-branch').value.trim();
+        const pin = document.getElementById('landing-pin').value.trim();
+        const provider = document.getElementById('landing-provider').value || 'email';
+        const seedSamples = document.getElementById('landing-sample-data').checked;
+        const profiles = loadProfiles();
+        const key = safeEmailKey(email);
+        const existing = profiles[key];
+
+        if (existing && existing.pin) {
+          if (existing.pin !== pin) {
+            showToast('Incorrect password for this email', 'error');
+            return;
+          }
+        } else if (!isValidPassword(pin)) {
+          showToast('Password needs 6+ chars, an uppercase letter, a number, and a symbol', 'error');
+          return;
+        }
+        const profile = {
+          email,
+          name: name || (existing && existing.name) || email.split('@')[0],
+          branch: branch || (existing && existing.branch) || '',
+          pin: existing && existing.pin ? existing.pin : pin,
+          provider: provider !== 'email' ? provider : ((existing && existing.provider) || (email.includes('gmail') ? 'google' : email.includes('outlook') || email.includes('hotmail') ? 'outlook' : 'email'))
+        };
+        switchToProfile(profile, seedSamples);
+      });
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.view = btn.dataset.view;
+          renderAll();
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filter-role').addEventListener('change', e => {
+        state.filterRole = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filter-stage').addEventListener('change', e => {
+        state.filterStage = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filter-fired').addEventListener('change', e => {
+        state.filterFired = e.target.value;
+        renderAll();
+      });
+      document.getElementById('filter-rating').addEventListener('change', e => {
+        state.filterRating = Number(e.target.value) || 0;
+        renderAll();
+      });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.search = '';
+        state.filterRole = 'all';
+        state.filterStage = 'all';
+        state.filterFired = 'all';
+        state.filterSkill = 'all';
+        state.filterRating = 0;
+        document.getElementById('search-input').value = '';
+        document.getElementById('filter-rating').value = '0';
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const field = th.dataset.sort;
+          if (state.sortField === field) {
+            state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+          } else {
+            state.sortField = field;
+            state.sortDir = field === 'name' || field === 'stage' ? 'asc' : 'desc';
+          }
+          renderTable();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      });
+
+      document.getElementById('btn-add-candidate').addEventListener('click', () => openCandidateModal());
+      document.getElementById('btn-profile').addEventListener('click', openProfileModal);
+      document.getElementById('btn-close-profile').addEventListener('click', closeProfileModal);
+      document.getElementById('modal-profile').addEventListener('click', e => {
+        if (e.target.id === 'modal-profile') closeProfileModal();
+      });
+      document.getElementById('form-profile').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('profile-name').value.trim();
+        const email = document.getElementById('profile-email').value.trim().toLowerCase();
+        const branch = document.getElementById('profile-branch').value.trim();
+        const pin = document.getElementById('profile-pin').value.trim();
+        if (pin && !isValidPassword(pin)) {
+          showToast('Password needs 6+ chars, an uppercase letter, a number, and a symbol', 'error');
+          return;
+        }
+        const existingProvider = (state.profile && state.profile.provider) || (email.includes('gmail') ? 'google' : email.includes('outlook') || email.includes('hotmail') || email.includes('live.') ? 'outlook' : 'email');
+        const nextProfile = {
+          name,
+          email: email || (state.profile && state.profile.email) || '',
+          branch,
+          pin,
+          provider: existingProvider
+        };
+        setActiveProfile(nextProfile);
+        saveCandidates();
+        closeProfileModal();
+        showToast('Profile saved', 'success');
+      });
+      document.getElementById('btn-backup-json').addEventListener('click', backupJSON);
+      document.getElementById('btn-restore-json').addEventListener('click', () => {
+        document.getElementById('json-file-input').click();
+      });
+      document.getElementById('json-file-input').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          handleJSONRestore(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+      document.getElementById('btn-open-signin').addEventListener('click', () => openSigninModal('email'));
+      document.getElementById('btn-signout').addEventListener('click', () => {
+        setActiveProfile(null);
+        closeProfileModal();
+        showLandingPage();
+        showToast('Signed out', 'info');
+      });
+      document.getElementById('btn-close-signin').addEventListener('click', closeSigninModal);
+      document.getElementById('modal-signin').addEventListener('click', e => {
+        if (e.target.id === 'modal-signin') closeSigninModal();
+      });
+      document.getElementById('btn-oauth-google').addEventListener('click', () => openSigninModal('google'));
+      document.getElementById('btn-oauth-outlook').addEventListener('click', () => openSigninModal('outlook'));
+      document.getElementById('form-signin').addEventListener('submit', e => {
+        e.preventDefault();
+        const email = document.getElementById('signin-email').value.trim().toLowerCase();
+        if (!email) return;
+        const name = document.getElementById('signin-name').value.trim();
+        const branch = document.getElementById('signin-branch').value.trim();
+        const pin = document.getElementById('signin-pin').value.trim();
+        const provider = document.getElementById('signin-provider').value || 'email';
+        const seedSamples = document.getElementById('signin-sample-data').checked;
+        const profiles = loadProfiles();
+        const key = safeEmailKey(email);
+        const existing = profiles[key];
+
+        if (existing && existing.pin) {
+          if (existing.pin !== pin) {
+            showToast('Incorrect password for this email', 'error');
+            return;
+          }
+        } else if (!isValidPassword(pin)) {
+          showToast('Password needs 6+ chars, an uppercase letter, a number, and a symbol', 'error');
+          return;
+        }
+
+        const profile = {
+          email,
+          name: name || (existing && existing.name) || email.split('@')[0],
+          branch: branch || (existing && existing.branch) || '',
+          pin: existing && existing.pin ? existing.pin : pin,
+          provider: provider !== 'email' ? provider : ((existing && existing.provider) || (email.includes('gmail') ? 'google' : email.includes('outlook') || email.includes('hotmail') ? 'outlook' : 'email'))
+        };
+        switchToProfile(profile, seedSamples);
+      });
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+      document.getElementById('btn-import-csv').addEventListener('click', () => {
+        document.getElementById('csv-file-input').click();
+      });
+      document.getElementById('csv-file-input').addEventListener('change', e => {
+        if (e.target.files && e.target.files[0]) {
+          handleCSVImport(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Modal Events
+      document.getElementById('btn-close-modal').addEventListener('click', closeCandidateModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeCandidateModal);
+      document.getElementById('modal-candidate').addEventListener('click', e => {
+        if (e.target.id === 'modal-candidate') closeCandidateModal();
+      });
+      document.getElementById('field-fired').addEventListener('change', toggleFiredFieldsVisibility);
+      document.getElementById('field-stage').addEventListener('change', e => {
+        if (e.target.value === 'Fired / Terminated') {
+          document.getElementById('field-fired').checked = true;
+          toggleFiredFieldsVisibility();
+        }
+      });
+      document.getElementById('btn-modal-add-skill').addEventListener('click', () => {
+        addSkillToModal(document.getElementById('field-skill-input').value);
+      });
+      document.getElementById('field-skill-input').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addSkillToModal(e.target.value);
+        }
+      });
+
+      document.getElementById('form-candidate').addEventListener('submit', e => {
+        e.preventDefault();
+        const id = document.getElementById('field-id').value;
+        const name = document.getElementById('field-name').value.trim();
+        const role = document.getElementById('field-role').value.trim();
+        if (!name || !role) return;
+
+        // Also capture any typed skill not yet clicked "Add"
+        const pendingSkill = document.getElementById('field-skill-input').value.trim();
+        if (pendingSkill) addSkillToModal(pendingSkill);
+
+        const fired = document.getElementById('field-fired').checked || document.getElementById('field-stage').value === 'Fired / Terminated';
+        const firedDate = fired ? (document.getElementById('field-fired-date').value || document.getElementById('field-end-date').value || todayISO()) : '';
+        const endDate = document.getElementById('field-end-date').value || (fired ? firedDate : '');
+
+        const payload = {
+          name,
+          email: document.getElementById('field-email').value.trim(),
+          phone: document.getElementById('field-phone').value.trim(),
+          role,
+          stage: fired && document.getElementById('field-stage').value !== 'Fired / Terminated' ? 'Fired / Terminated' : document.getElementById('field-stage').value,
+          source: document.getElementById('field-source').value,
+          location: document.getElementById('field-location').value.trim(),
+          experience: document.getElementById('field-experience').value.trim(),
+          firstInterviewDate: document.getElementById('field-first-interview').value,
+          startDate: document.getElementById('field-start-date').value,
+          endDate,
+          fired,
+          firedDate,
+          endReason: document.getElementById('field-end-reason').value.trim(),
+          skills: [...state.modalSkills],
+          notes: document.getElementById('field-notes').value.trim(),
+          rating: state.modalRating
+        };
+
+        if (id) {
+          const existing = state.candidates.find(c => c.id === id);
+          if (existing) {
+            const stageChanged = existing.stage !== payload.stage;
+            const prevStage = existing.stage;
+            Object.assign(existing, payload);
+            if (stageChanged) {
+              existing.activity = existing.activity || [];
+              existing.activity.unshift({
+                id: 'a-' + Date.now(),
+                text: payload.stage === 'Fired / Terminated'
+                  ? `Marked Fired / Terminated${payload.firedDate ? ' on ' + formatDate(payload.firedDate) : ''}.`
+                  : `Status changed from ${prevStage} to ${payload.stage}.`,
+                date: todayISO(),
+                type: payload.stage === 'Fired / Terminated' ? 'fired' : 'stage'
+              });
+            }
+            showToast(`Updated ${payload.name}`, 'success');
+          }
+        } else {
+          state.candidates.unshift(normalizeCandidate({
+            id: 'c-' + Date.now(),
+            ...payload,
+            appliedDate: todayISO(),
+            avatarColor: AVATAR_COLORS[state.candidates.length % AVATAR_COLORS.length],
+            activity: [{ id: 'a-' + Date.now(), text: `Added applicant (${payload.stage}).`, date: todayISO(), type: 'system' }]
+          }));
+          showToast(`Added ${payload.name}`, 'success');
+        }
+
+        saveCandidates();
+        closeCandidateModal();
+        renderAll();
+      });
+
+      // Drawer Events
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      document.getElementById('drawer-backdrop').addEventListener('click', e => {
+        if (e.target.id === 'drawer-backdrop') closeDrawer();
+      });
+      document.getElementById('btn-copy-email').addEventListener('click', () => {
+        const c = state.candidates.find(item => item.id === state.selectedCandidateId);
+        if (c && c.email) copyText(c.email, 'Email');
+      });
+      document.getElementById('btn-copy-phone').addEventListener('click', () => {
+        const c = state.candidates.find(item => item.id === state.selectedCandidateId);
+        if (c && c.phone) copyText(c.phone, 'Phone');
+      });
+      document.getElementById('btn-drawer-edit').addEventListener('click', () => {
+        if (state.selectedCandidateId) openCandidateModal(state.selectedCandidateId);
+      });
+      document.getElementById('btn-drawer-delete').addEventListener('click', () => {
+        if (state.selectedCandidateId) confirmDeleteCandidate(state.selectedCandidateId);
+      });
+      document.getElementById('form-drawer-add-skill').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('input-drawer-skill');
+        const sk = input.value.trim();
+        if (!sk || !state.selectedCandidateId) return;
+        const c = state.candidates.find(item => item.id === state.selectedCandidateId);
+        if (!c) return;
+        c.skills = c.skills || [];
+        if (!c.skills.some(s => s.toLowerCase() === sk.toLowerCase())) {
+          c.skills.push(sk);
+          saveCandidates();
+          renderAll();
+          showToast(`Added skill "${sk}"`, 'success');
+        }
+        input.value = '';
+      });
+      document.getElementById('form-add-note').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('input-activity-note');
+        const text = input.value.trim();
+        if (!text || !state.selectedCandidateId) return;
+        const c = state.candidates.find(item => item.id === state.selectedCandidateId);
+        if (!c) return;
+        c.activity = c.activity || [];
+        c.activity.unshift({ id: 'a-' + Date.now(), text, date: todayISO(), type: 'note' });
+        input.value = '';
+        saveCandidates();
+        renderDrawerContent(c.id);
+        showToast('Note added', 'success');
+      });
+
+      // Confirm Modal
+      document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+      document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+        const cb = state.confirmCallback;
+        closeConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      // Reset Sample Data
+      document.getElementById('btn-demo-reset').addEventListener('click', () => {
+        openConfirm(
+          'Reset sample data?',
+          'This will replace your current roster with the 8 sample industrial staffing applicants.',
+          'Reset',
+          () => {
+            state.candidates = JSON.parse(JSON.stringify(SAMPLE_CANDIDATES)).map(normalizeCandidate);
+            saveCandidates();
+            renderAll();
+            showToast('Sample data restored', 'info');
+          }
+        );
+      });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          if (!document.getElementById('modal-confirm').classList.contains('hidden')) closeConfirm();
+          else if (!document.getElementById('modal-candidate').classList.contains('hidden')) closeCandidateModal();
+          else if (!document.getElementById('modal-signin').classList.contains('hidden')) closeSigninModal();
+          else if (!document.getElementById('modal-profile').classList.contains('hidden')) closeProfileModal();
+          else if (!document.getElementById('drawer-backdrop').classList.contains('hidden')) closeDrawer();
+        }
+      });
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
